@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>立院廣場</title>
+  </head>
+  <body x-data="homePage">
+    <header class="border-bottom">
+      <div class="container py-3 d-flex justify-content-between align-items-center gap-3">
+        <a href="/" class="d-flex align-items-center gap-2 text-decoration-none">
+          <span class="sq-logo">▷</span>
+          <span class="fw-bold h5 mb-0">立院廣場</span>
+        </a>
+        <nav class="d-none d-md-flex gap-1 flex-grow-1 justify-content-center">
+          <a href="/" class="sq-tab">即時</a>
+          <a href="/schedule.html" class="sq-tab">議程</a>
+          <a href="/member.html?name=陳昭姿" class="sq-tab">委員</a>
+        </nav>
+        <div class="sq-search d-none d-lg-flex align-items-center">
+          <span class="sq-search-icon">🔍</span>
+          <input type="search" placeholder="搜尋歷史發言..." disabled />
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="container pt-5 pb-4">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <h1 class="sq-hero-title mb-3">
+            把立法院變成<br />
+            <mark>即時新聞台</mark>
+          </h1>
+          <p class="sq-hero-lead mb-4">
+            比官方公報快 14 天，公民現在就能監督。
+          </p>
+          <a href="/schedule.html" class="btn-square">看最新議程 →</a>
+        </div>
+        <div class="col-lg-5">
+          <div class="sq-ai-banner">
+            <div class="sq-ai-icon">⚡</div>
+            <div>
+              <div class="fw-bold small mb-1">AI 逐字稿自動生成</div>
+              <div class="sq-meta">影片已有 AI 字幕，官方公報約需 14 天補齊</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="container pb-5">
+      <div class="row g-4">
+        <!-- 最新發言 -->
+        <section class="col-lg-7">
+          <div class="d-flex justify-content-between align-items-baseline mb-3">
+            <div class="d-flex align-items-baseline gap-2">
+              <h2 class="h4 fw-bold mb-0">最新發言</h2>
+              <span class="sq-tag" x-show="ivods.length > 0" x-text="ivods.length + ' 則'"></span>
+            </div>
+            <span class="sq-meta mono">JUST NOW</span>
+          </div>
+
+          <div x-show="loadingIvods" class="text-center py-4">
+            <div class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></div>
+          </div>
+
+          <div x-show="errorIvods" class="alert alert-danger py-2 small" role="alert">
+            載入失敗：<span x-text="errorIvods"></span>
+          </div>
+
+          <div x-show="!loadingIvods && !errorIvods" class="d-flex flex-column gap-3">
+            <template x-for="iv in ivods" :key="iv.IVOD_ID">
+              <a :href="'/meeting.html?id=' + iv.IVOD_ID" class="sq-card sq-card-link">
+                <div class="d-flex align-items-start gap-3 mb-3">
+                  <div class="sq-avatar size-md" :class="avatarPartyDotClass(iv['黨籍'])">
+                    <span x-text="iv['委員名稱']?.[0] || '?'"></span>
+                  </div>
+                  <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                      <span class="fw-bold" x-text="iv['委員名稱']"></span>
+                      <template x-if="iv['黨籍']">
+                        <span class="party-pill" :class="partyClass(iv['黨籍'])" x-text="iv['黨籍']"></span>
+                      </template>
+                    </div>
+                    <div class="sq-meta mt-1">
+                      <span x-text="iv['日期']"></span>
+                      <span class="mx-1">·</span>
+                      <span x-text="'⏱ ' + formatDuration(iv['影片長度'])"></span>
+                    </div>
+                  </div>
+                  <span class="chip-ai flex-shrink-0">⚡ AI</span>
+                </div>
+                <div class="fw-semibold lh-base clamp-2" x-text="iv['會議名稱']"></div>
+              </a>
+            </template>
+
+            <div x-show="ivods.length === 0" class="sq-card text-secondary small text-center">
+              查無發言
+            </div>
+          </div>
+        </section>
+
+        <!-- 最新議程 -->
+        <section class="col-lg-5">
+          <div class="d-flex justify-content-between align-items-baseline mb-3">
+            <h2 class="h4 fw-bold mb-0">最新議程</h2>
+            <a href="/schedule.html" class="small text-decoration-none fw-semibold">完整 →</a>
+          </div>
+
+          <div x-show="loadingMeets" class="text-center py-4">
+            <div class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></div>
+          </div>
+
+          <div x-show="errorMeets" class="alert alert-danger py-2 small" role="alert">
+            載入失敗：<span x-text="errorMeets"></span>
+          </div>
+
+          <div x-show="!loadingMeets && !errorMeets" class="d-flex flex-column gap-2">
+            <template x-for="m in meets" :key="m['會議代碼']">
+              <div class="sq-card" style="padding: 14px 16px;">
+                <div class="sq-meta mono mb-1" x-text="m['日期']"></div>
+                <div class="fw-semibold small lh-base clamp-2" x-text="m['會議標題'] || m['name'] || '—'"></div>
+                <div class="sq-meta mt-2">
+                  <template x-if="m['委員會代號:str']">
+                    <span x-text="m['委員會代號:str']"></span>
+                  </template>
+                </div>
+              </div>
+            </template>
+
+            <div x-show="meets.length === 0" class="sq-card text-secondary small text-center">
+              查無議程
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="border-top mt-5 py-4">
+      <div class="container sq-meta">
+        資料來源：<a href="https://v2.ly.govapi.tw" target="_blank" rel="noopener" class="text-decoration-none">LYAPI</a> · 逐字稿由 AI（whisperx）自動生成，可能有錯誤
+      </div>
+    </footer>
+
+    <script type="module" src="/src/pages/home.js"></script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>錄影 · 立院廣場</title>
+  </head>
+  <body x-data="meetingPage">
+    <header class="border-bottom">
+      <div class="container py-3 d-flex justify-content-between align-items-center gap-3">
+        <a href="/" class="d-flex align-items-center gap-2 text-decoration-none">
+          <span class="sq-logo">▷</span>
+          <span class="fw-bold h5 mb-0">立院廣場</span>
+        </a>
+        <nav class="d-none d-md-flex gap-1 flex-grow-1 justify-content-center">
+          <a href="/" class="sq-tab">即時</a>
+          <a href="/schedule.html" class="sq-tab">議程</a>
+          <a href="/member.html?name=陳昭姿" class="sq-tab">委員</a>
+        </nav>
+        <div class="sq-search d-none d-lg-flex align-items-center">
+          <span class="sq-search-icon">🔍</span>
+          <input type="search" placeholder="搜尋歷史發言..." disabled />
+        </div>
+      </div>
+    </header>
+
+    <main class="container py-4">
+      <a href="/" class="sq-meta text-decoration-none d-inline-block mb-3">← 返回首頁</a>
+
+      <!-- loading -->
+      <div x-show="loading" class="text-center py-5">
+        <div class="spinner-border" role="status" aria-hidden="true"></div>
+        <p class="mt-3 text-secondary mb-0">載入中...</p>
+      </div>
+
+      <!-- error -->
+      <div x-show="error" class="alert alert-danger" role="alert">
+        載入失敗：<span x-text="error"></span>
+      </div>
+
+      <!-- AI banner -->
+      <div x-show="!loading && !error && ivod" class="sq-ai-banner mb-4">
+        <div class="sq-ai-icon">⚡</div>
+        <div>
+          <div class="fw-bold small">此逐字稿由 AI 自動生成（whisperx）</div>
+          <div class="sq-meta">可能有錯誤，請以官方公報為準</div>
+        </div>
+      </div>
+
+      <!-- content -->
+      <div x-show="!loading && !error && ivod" class="row g-4">
+        <!-- video + speaker -->
+        <div class="col-lg-7">
+          <div class="sq-card">
+            <!-- 發言者 header -->
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="sq-avatar size-lg" :class="avatarPartyDotClass(ivod?.['黨籍'])">
+                <span x-text="ivod?.['委員名稱']?.[0] || '?'"></span>
+              </div>
+              <div class="flex-grow-1 min-w-0">
+                <h1 class="h4 fw-bold mb-1" x-text="ivod?.['委員名稱'] || '—'"></h1>
+                <div class="sq-meta text-truncate" x-text="ivod?.['會議名稱']"></div>
+              </div>
+            </div>
+
+            <!-- video -->
+            <div class="ratio ratio-16x9 rounded overflow-hidden" style="background-color: #0a1628;">
+              <video x-ref="video" controls class="w-100 h-100"></video>
+            </div>
+
+            <!-- meta row -->
+            <div class="d-flex flex-wrap gap-3 mt-3 sq-meta">
+              <span>📅 <span x-text="ivod?.['日期'] || '—'"></span></span>
+              <template x-if="ivod?.['影片長度']">
+                <span>⏱ <span x-text="ivod['影片長度']"></span></span>
+              </template>
+              <template x-if="ivod?.['委員發言時間']">
+                <span class="mono" x-text="ivod['委員發言時間']"></span>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <!-- transcript -->
+        <div class="col-lg-5">
+          <div class="sq-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 class="h6 fw-bold mb-0">逐字稿</h2>
+              <span class="sq-meta mono" x-text="'AI · ' + transcript.length + ' 段'"></span>
+            </div>
+
+            <div class="transcript-list">
+              <template x-for="(seg, idx) in transcript" :key="idx">
+                <button
+                  type="button"
+                  class="transcript-seg"
+                  :class="{ 'active': idx === activeIdx }"
+                  :data-seg-idx="idx"
+                  @click="seekTo(seg.start)"
+                >
+                  <span class="transcript-time" x-text="formatTime(seg.start)"></span>
+                  <span x-text="seg.text"></span>
+                </button>
+              </template>
+              <div x-show="transcript.length === 0" class="text-secondary small text-center py-4">
+                此影片無逐字稿
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="/src/pages/meeting.js"></script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

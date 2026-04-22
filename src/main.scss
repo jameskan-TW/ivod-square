@@ -1,0 +1,456 @@
+// ============================================================================
+// 立院廣場 · Design tokens + Bootstrap override + 自訂元件
+//
+// 2026-04-22 從原型 `prototype/square-app.jsx` + `detail-pages.jsx` 萃取。
+//
+// 視覺風格：**溫暖奶油底 + 深藍墨水 + 珊瑚橘強調 + 金色螢光筆**
+// 強邊框 1.5-2px solid ink + 實色下陰影（0 2px 0 ink）
+// ============================================================================
+
+// ---- Web fonts (justfont 粉圓體) ----
+@import url('https://cdn.jsdelivr.net/gh/justfont/open-huninn-font@2.1/webfonts/jf-openhuninn-2.1.css');
+
+// ---- Base / Neutral ----
+$bg-base:        #fcf3d9;
+$bg-alt:         #fef8e3;
+$surface:        #ffffff;
+$ink-primary:    #142847;
+$ink-secondary:  #3d4d6b;
+$ink-tertiary:   #7a84a0;
+$line:           #e5dcb6;
+$line-soft:      #f0e8c6;
+
+// ---- Brand / Accent ----
+$brand:          #ff6f4a;
+$brand-soft:     #fff0ea;
+$brand-ink:      #cc4a28;
+$mark-highlight: #ffd84a;
+$ai-chip-bg:     #fff4d0;
+
+// ---- Status ----
+$state-live:     #ff3b30;
+$state-warning:  #d97706;
+$state-warn-bg:  #fef3c3;
+
+// ---- Party ----
+$party-dpp-bg:   #d8efd8;  $party-dpp-fg:   #1e5a2a;  $party-dpp-dot:  #2fa04a;
+$party-kmt-bg:   #d8e4f5;  $party-kmt-fg:   #1a3d7a;  $party-kmt-dot:  #2f5abf;
+$party-tpp-bg:   #d8ecf5;  $party-tpp-fg:   #1a4d6a;  $party-tpp-dot:  #2f8abf;
+$party-ind-bg:   #ece6d0;  $party-ind-fg:   #6a5a30;  $party-ind-dot:  #a08a4a;
+
+// ---- Spacing / Radius / Border / Shadow ----
+$spacing-xs: 4px;  $spacing-sm: 8px;  $spacing-md: 14px;
+$spacing-lg: 20px; $spacing-xl: 24px; $spacing-xxl: 32px;
+
+$radius-sm:    6px;
+$radius-md:    14px;
+$radius-card:  18px;
+$radius-lg:    22px;
+$radius-xl:    26px;
+$radius-full:  999px;
+
+$border-md:     1.5px;
+$border-strong: 2px;
+
+$shadow-hard: 0 3px 0 rgba(20, 40, 71, 0.12);
+$shadow-soft: 0 2px 0 rgba(20, 40, 71, 0.08), 0 8px 24px rgba(20, 40, 71, 0.06);
+$shadow-hero: 0 4px 0 rgba(20, 40, 71, 0.12), 0 20px 60px rgba(20, 40, 71, 0.1);
+
+// ============================================================================
+// Bootstrap 變數覆蓋
+// ============================================================================
+
+$primary:       $brand;
+$body-bg:       $bg-base;
+$body-color:    $ink-primary;
+$border-color:  $line;
+$link-color:    $ink-primary;
+$link-hover-color: $brand;
+
+$font-family-sans-serif: "jf-openhuninn", "Noto Sans TC", -apple-system,
+  BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang TC",
+  "Helvetica Neue", sans-serif;
+$font-family-monospace: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+
+$headings-font-weight: 800;
+$display-font-weight:  800;
+$headings-letter-spacing: -0.02em;
+
+$border-radius:    $radius-md;
+$border-radius-sm: $radius-sm;
+$border-radius-lg: $radius-lg;
+$border-radius-xl: $radius-xl;
+
+// ============================================================================
+// Bootstrap 本體
+// ============================================================================
+
+@import "bootstrap/scss/bootstrap";
+
+// ============================================================================
+// 自訂
+// ============================================================================
+
+body {
+  font-feature-settings: "palt";
+  background-color: $bg-base;
+}
+
+mark {
+  background-color: $mark-highlight;
+  color: $ink-primary;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+// ---- Header ----
+.sq-logo {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  background-color: $brand;
+  color: #fff;
+  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 14px;
+  box-shadow: 0 2px 0 $brand-ink;
+  flex-shrink: 0;
+}
+
+.sq-tab {
+  padding: 6px 16px;
+  border-radius: $radius-full;
+  color: $ink-primary;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+  transition: background-color 0.15s ease;
+
+  &:hover { background-color: $line-soft; color: $ink-primary; }
+
+  &.active {
+    background-color: $ink-primary;
+    color: $bg-base;
+  }
+}
+
+.sq-search {
+  flex: 1;
+  max-width: 280px;
+  gap: 8px;
+  padding: 6px 16px;
+  background-color: $surface;
+  border: $border-md solid $line;
+  border-radius: $radius-full;
+
+  input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 13px;
+    color: $ink-primary;
+    width: 100%;
+
+    &::placeholder { color: $ink-tertiary; }
+  }
+
+  .sq-search-icon {
+    color: $ink-tertiary;
+    font-size: 14px;
+  }
+}
+
+// ---- Party pill ----
+.party-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: $radius-full;
+  font-size: 11px;
+  font-weight: 700;
+
+  &::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+    opacity: 0.8;
+  }
+}
+.party-pill.party-dpp { background-color: $party-dpp-bg; color: $party-dpp-fg; }
+.party-pill.party-kmt { background-color: $party-kmt-bg; color: $party-kmt-fg; }
+.party-pill.party-tpp { background-color: $party-tpp-bg; color: $party-tpp-fg; }
+.party-pill.party-ind { background-color: $party-ind-bg; color: $party-ind-fg; }
+
+.party-dpp { background-color: $party-dpp-bg; color: $party-dpp-fg; }
+.party-kmt { background-color: $party-kmt-bg; color: $party-kmt-fg; }
+.party-tpp { background-color: $party-tpp-bg; color: $party-tpp-fg; }
+.party-ind { background-color: $party-ind-bg; color: $party-ind-fg; }
+
+// ---- AI chip ----
+.chip-ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  background-color: $ai-chip-bg;
+  color: $state-warning;
+  border-radius: $radius-full;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+// ---- Square tag (剛剛發生 N 則) ----
+.sq-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  background-color: $brand-soft;
+  color: $brand-ink;
+  border-radius: $radius-full;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+// ---- Live badge ----
+.badge-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: $radius-full;
+  background-color: $state-live;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+
+  &::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background-color: #fff;
+    border-radius: 50%;
+    animation: sq-pulse 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes sq-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.85); }
+}
+
+// ---- Text utility ----
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+// ============================================================================
+// Square 卡片系統
+// ============================================================================
+
+.sq-card {
+  background-color: $surface;
+  border: $border-md solid $line;
+  border-radius: $radius-card;
+  padding: 18px 20px;
+  box-shadow: $shadow-soft;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sq-card-hero {
+  @extend .sq-card;
+  border-radius: $radius-xl;
+  padding: 24px;
+  border: $border-strong solid $ink-primary;
+  box-shadow: $shadow-hero;
+}
+
+a.sq-card,
+.sq-card-link {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-hard, 0 12px 28px rgba(20, 40, 71, 0.1);
+    color: inherit;
+  }
+}
+
+// ---- Avatar ----
+.sq-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 800;
+  color: $ink-primary;
+  background-color: $line;
+  border: 2px solid $party-ind-dot;
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+
+  &.size-sm  { width: 36px; height: 36px; font-size: 14px; }
+  &.size-md  { width: 44px; height: 44px; font-size: 16px; }
+  &.size-lg  { width: 56px; height: 56px; font-size: 20px; border-width: 3px; }
+  &.size-xl  { width: 88px; height: 88px; font-size: 34px; border-width: 4px; }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &.party-dpp-dot { border-color: $party-dpp-dot; }
+  &.party-kmt-dot { border-color: $party-kmt-dot; }
+  &.party-tpp-dot { border-color: $party-tpp-dot; }
+  &.party-ind-dot { border-color: $party-ind-dot; }
+}
+
+// ---- Hero ----
+.sq-hero-title {
+  font-size: clamp(36px, 5vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: $ink-primary;
+}
+
+.sq-hero-lead {
+  font-size: 17px;
+  line-height: 1.6;
+  color: $ink-secondary;
+}
+
+// ---- Meta text ----
+.sq-meta {
+  font-size: 12px;
+  color: $ink-tertiary;
+  font-weight: 500;
+
+  &.mono {
+    font-family: $font-family-monospace;
+    letter-spacing: 0.05em;
+  }
+}
+
+// ---- AI banner ----
+.sq-ai-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background-color: $state-warn-bg;
+  border: $border-strong solid $state-warning;
+  border-radius: $radius-md;
+  padding: 12px 18px;
+  color: $ink-primary;
+
+  .sq-ai-icon {
+    width: 36px;
+    height: 36px;
+    background-color: $state-warning;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+}
+
+// ---- CTA ----
+.btn-square {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: $radius-full;
+  background-color: $brand;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  border: none;
+  box-shadow: 0 3px 0 $brand-ink;
+  transition: transform 0.1s ease;
+  text-decoration: none;
+
+  &:hover {
+    transform: translateY(1px);
+    box-shadow: 0 2px 0 $brand-ink;
+    color: #fff;
+  }
+}
+
+// ============================================================================
+// 錄影頁 · 逐字稿
+// ============================================================================
+
+.transcript-list {
+  max-height: 600px;
+  overflow-y: auto;
+  border: $border-md solid $line;
+  border-radius: $radius-md;
+  background-color: $bg-alt;
+}
+
+.transcript-seg {
+  display: flex;
+  gap: $spacing-sm;
+  width: 100%;
+  text-align: left;
+  padding: $spacing-sm $spacing-md;
+  border: none;
+  border-bottom: 1px solid $line-soft;
+  background: transparent;
+  color: $ink-primary;
+  font-size: 14px;
+  line-height: 1.7;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover      { background-color: $line-soft; }
+  &:last-child { border-bottom: none; }
+
+  &.active {
+    background-color: $mark-highlight;
+    font-weight: 600;
+    border-radius: 8px;
+  }
+}
+
+.transcript-time {
+  flex-shrink: 0;
+  color: $ink-tertiary;
+  font-size: 11px;
+  font-family: $font-family-monospace;
+  font-weight: 700;
+  padding-top: 3px;
+  min-width: 44px;
+  letter-spacing: 0.05em;
+}

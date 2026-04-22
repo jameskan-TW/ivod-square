@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>委員 · 立院廣場</title>
+  </head>
+  <body x-data="memberPage">
+    <header class="border-bottom">
+      <div class="container py-3 d-flex justify-content-between align-items-center gap-3">
+        <a href="/" class="d-flex align-items-center gap-2 text-decoration-none">
+          <span class="sq-logo">▷</span>
+          <span class="fw-bold h5 mb-0">立院廣場</span>
+        </a>
+        <nav class="d-none d-md-flex gap-1 flex-grow-1 justify-content-center">
+          <a href="/" class="sq-tab">即時</a>
+          <a href="/schedule.html" class="sq-tab">議程</a>
+          <a href="/member.html?name=陳昭姿" class="sq-tab">委員</a>
+        </nav>
+        <div class="sq-search d-none d-lg-flex align-items-center">
+          <span class="sq-search-icon">🔍</span>
+          <input type="search" placeholder="搜尋歷史發言..." disabled />
+        </div>
+      </div>
+    </header>
+
+    <main class="container py-4">
+      <a href="/" class="sq-meta text-decoration-none d-inline-block mb-3">← 返回首頁</a>
+
+      <!-- loading -->
+      <div x-show="loading" class="text-center py-5">
+        <div class="spinner-border" role="status" aria-hidden="true"></div>
+        <p class="mt-3 text-secondary mb-0">載入中...</p>
+      </div>
+
+      <!-- error -->
+      <div x-show="error" class="alert alert-danger" role="alert">
+        載入失敗：<span x-text="error"></span>
+      </div>
+
+      <!-- profile hero -->
+      <div x-show="member" class="sq-card-hero mb-4">
+        <div class="d-flex gap-4 align-items-start flex-wrap">
+          <div class="sq-avatar size-xl" :class="avatarPartyDotClass(member?.['黨籍'])">
+            <span x-text="member?.['委員姓名']?.[0] || '?'"></span>
+            <template x-if="member?.['照片位址']">
+              <img
+                :src="member['照片位址']"
+                :alt="member['委員姓名']"
+                onerror="this.style.display='none'"
+              />
+            </template>
+          </div>
+
+          <div class="flex-grow-1 min-w-0">
+            <h1 class="display-6 fw-bold mb-2" x-text="member?.['委員姓名']"></h1>
+            <div class="d-flex flex-wrap gap-2 mb-2">
+              <template x-if="member?.['黨籍']">
+                <span class="party-pill" :class="partyClass(member['黨籍'])" x-text="member['黨籍']"></span>
+              </template>
+              <span class="party-pill party-ind" x-text="'第 ' + (member?.['屆'] || '—') + ' 屆'"></span>
+              <template x-if="member?.['選區名稱']">
+                <span class="party-pill party-ind" x-text="member['選區名稱']"></span>
+              </template>
+            </div>
+            <template x-if="member?.['委員會'] && member['委員會'].length > 0">
+              <div class="sq-meta mt-2">
+                委員會：<span x-text="member['委員會'].join('、')"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- recent ivods -->
+      <section x-show="!loading && !error">
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+          <h2 class="h5 fw-bold mb-0">最近發言</h2>
+          <span class="sq-meta mono" x-text="ivods.length + ' 筆'"></span>
+        </div>
+
+        <div class="d-flex flex-column gap-2">
+          <template x-for="iv in ivods" :key="iv.IVOD_ID">
+            <a :href="'/meeting.html?id=' + iv.IVOD_ID" class="sq-card sq-card-link">
+              <div class="d-flex justify-content-between align-items-start gap-3">
+                <div class="flex-grow-1 min-w-0">
+                  <div class="fw-semibold" x-text="iv['會議名稱']"></div>
+                  <div class="sq-meta mt-2 d-flex flex-wrap gap-2">
+                    <span x-text="iv['日期']"></span>
+                    <span>·</span>
+                    <span x-text="'⏱ ' + formatDuration(iv['影片長度'])"></span>
+                  </div>
+                </div>
+                <span class="flex-shrink-0" style="color: var(--bs-primary); font-weight: 700;">→</span>
+              </div>
+            </a>
+          </template>
+          <div x-show="ivods.length === 0" class="sq-card text-secondary small text-center">
+            查無發言紀錄
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/pages/member.js"></script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

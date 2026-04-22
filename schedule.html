@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>議程 · 立院廣場</title>
+  </head>
+  <body x-data="schedulePage">
+    <header class="border-bottom">
+      <div class="container py-3 d-flex justify-content-between align-items-center gap-3">
+        <a href="/" class="d-flex align-items-center gap-2 text-decoration-none">
+          <span class="sq-logo">▷</span>
+          <span class="fw-bold h5 mb-0">立院廣場</span>
+        </a>
+        <nav class="d-none d-md-flex gap-1 flex-grow-1 justify-content-center">
+          <a href="/" class="sq-tab">即時</a>
+          <a href="/schedule.html" class="sq-tab">議程</a>
+          <a href="/member.html?name=陳昭姿" class="sq-tab">委員</a>
+        </nav>
+        <div class="sq-search d-none d-lg-flex align-items-center">
+          <span class="sq-search-icon">🔍</span>
+          <input type="search" placeholder="搜尋歷史發言..." disabled />
+        </div>
+      </div>
+    </header>
+
+    <main class="container py-4">
+      <a href="/" class="sq-meta text-decoration-none d-inline-block mb-3">← 返回首頁</a>
+
+      <div class="d-flex justify-content-between align-items-baseline mb-4">
+        <h1 class="display-6 fw-bold mb-0">最新議程</h1>
+        <span class="sq-meta mono">第 11 屆</span>
+      </div>
+
+      <div x-show="loading" class="text-center py-5">
+        <div class="spinner-border" role="status" aria-hidden="true"></div>
+      </div>
+
+      <div x-show="error" class="alert alert-danger" role="alert">
+        載入失敗：<span x-text="error"></span>
+      </div>
+
+      <div x-show="!loading && !error">
+        <template x-for="group in meetsByDate" :key="group.date">
+          <section class="mb-4">
+            <div class="sq-meta mono mb-2" style="font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: var(--bs-primary);" x-text="group.date"></div>
+            <div class="d-flex flex-column gap-2">
+              <template x-for="m in group.items" :key="m['會議代碼']">
+                <div class="sq-card">
+                  <div class="fw-semibold lh-base" x-text="m['會議標題'] || m['name'] || '—'"></div>
+                  <div class="sq-meta mt-2 d-flex flex-wrap gap-2">
+                    <span x-text="m['會議種類']"></span>
+                    <template x-if="m['委員會代號:str']">
+                      <span>
+                        <span class="mx-1">·</span>
+                        <span x-text="m['委員會代號:str']"></span>
+                      </span>
+                    </template>
+                    <template x-if="m['屆'] && m['會期']">
+                      <span>
+                        <span class="mx-1">·</span>
+                        <span x-text="`第 ${m['屆']} 屆第 ${m['會期']} 會期`"></span>
+                      </span>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </section>
+        </template>
+
+        <div x-show="meets.length === 0" class="sq-card text-secondary text-center">
+          查無議程
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="/src/pages/schedule.js"></script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
