@@ -59,14 +59,28 @@
                 <span x-text="ivod?.['委員名稱']?.[0] || '?'"></span>
               </div>
               <div class="flex-grow-1 min-w-0">
-                <h1 class="h4 fw-bold mb-1" x-text="ivod?.['委員名稱'] || '—'"></h1>
-                <div class="sq-meta text-truncate" x-text="ivod?.['會議名稱']"></div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                  <h1 class="h4 fw-bold mb-0" x-text="ivod?.['委員名稱'] || '—'"></h1>
+                  <template x-if="ivod?.['黨籍']">
+                    <span class="party-pill" :class="partyClass(ivod['黨籍'])" x-text="ivod['黨籍']"></span>
+                  </template>
+                </div>
+                <div class="sq-meta clamp-2" x-text="ivod?.['會議名稱']"></div>
               </div>
             </div>
 
             <!-- video -->
             <div class="ratio ratio-16x9 rounded overflow-hidden" style="background-color: #0a1628;">
               <video x-ref="video" controls class="w-100 h-100"></video>
+              <button
+                type="button"
+                class="sq-play-overlay"
+                x-show="!isPlaying"
+                @click.stop="togglePlay()"
+                aria-label="播放"
+              >
+                <span class="sq-play-icon">▶</span>
+              </button>
             </div>
 
             <!-- meta row -->

@@ -18,6 +18,11 @@
 const BASE = 'https://v2.ly.govapi.tw';
 const CURRENT_TERM = 11;
 
+// In-memory cache：當屆委員（按姓名 lookup 黨籍）。
+// IVOD 列表沒帶「黨籍」欄位，靠這個 cache 補。
+let _legCache = null;
+let _legCacheLoading = null;
+
 async function req(path) {
   const res = await fetch(`${BASE}${path}`);
   if (!res.ok) throw new Error(`LYAPI ${res.status}: ${path}`);
@@ -47,17 +52,38 @@ export const ly = {
     return r.legislators?.[0];
   },
 
-  /** 委員的 IVOD */
+  /** 委員的 IVOD（回傳 {total, ivods}，total 是該委員的全部發言筆數） */
   legislatorIvods: async (name, page = 1, limit = 20) => {
     const r = await req(
       `/ivods?委員名稱=${encodeURIComponent(name)}&page=${page}&limit=${limit}`
     );
-    return r.ivods || [];
+    return { total: r.total || 0, ivods: r.ivods || [] };
   },
 
   /** 最新會議（filter 當屆，page 1 已是最新在前） */
   latestMeets: async (limit = 20) => {
     const r = await req(`/meets?屆=${CURRENT_TERM}&limit=${limit}`);
     return r.meets || [];
+  },
+
+  /** 載入當屆委員 cache（in-memory；首次呼叫才 fetch；給發言卡查黨派用） */
+  loadLegislatorsCache: async () => {
+    if (_legCache) return _legCache;
+    if (_legCacheLoading) return _legCacheLoading;
+    _legCacheLoading = (async () => {
+      try {
+        const r = await req(`/legislators?屆=${CURRENT_TERM}&limit=200`);
+        const map = new Map();
+        for (const leg of r.legislators || []) {
+          map.set(leg['委員姓名'], leg);
+        }
+        _legCache = map;
+        return map;
+      } catch {
+        _legCache = new Map();
+        return _legCache;
+      }
+    })();
+    return _legCacheLoading;
   },
 };

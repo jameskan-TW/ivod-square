@@ -73,11 +73,43 @@
         </div>
       </div>
 
+      <!-- 統計條帶 -->
+      <div x-show="member && !loading && !error" class="row g-2 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="sq-stat">
+            <div class="sq-stat-icon">📊</div>
+            <div class="sq-stat-value" x-text="stats.total"></div>
+            <div class="sq-stat-label">發言總數</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="sq-stat">
+            <div class="sq-stat-icon">⏱</div>
+            <div class="sq-stat-value" x-text="formatTotalDuration(stats.recentDuration)"></div>
+            <div class="sq-stat-label">近 20 筆時長</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="sq-stat">
+            <div class="sq-stat-icon">📅</div>
+            <div class="sq-stat-value" style="font-size: 16px;" x-text="stats.latest"></div>
+            <div class="sq-stat-label">最近發言</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="sq-stat">
+            <div class="sq-stat-icon">🏛</div>
+            <div class="sq-stat-value" x-text="stats.committees"></div>
+            <div class="sq-stat-label">委員會</div>
+          </div>
+        </div>
+      </div>
+
       <!-- recent ivods -->
       <section x-show="!loading && !error">
         <div class="d-flex justify-content-between align-items-baseline mb-3">
           <h2 class="h5 fw-bold mb-0">最近發言</h2>
-          <span class="sq-meta mono" x-text="ivods.length + ' 筆'"></span>
+          <span class="sq-meta mono" x-text="ivods.length + ' / ' + totalIvods + ' 筆'"></span>
         </div>
 
         <div class="d-flex flex-column gap-2">

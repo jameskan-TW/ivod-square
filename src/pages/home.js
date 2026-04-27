@@ -23,8 +23,14 @@ document.addEventListener('alpine:init', () => {
         .catch((e) => { this.errorMeets = e.message; })
         .finally(() => { this.loadingMeets = false; });
 
-      ly.latestIvods(5)
-        .then((i) => { this.ivods = i; })
+      // ivods 並行載 cache + ivods，再 join 補上「黨籍」（IVOD 列表沒帶）
+      Promise.all([ly.loadLegislatorsCache(), ly.latestIvods(5)])
+        .then(([cache, ivods]) => {
+          this.ivods = ivods.map((iv) => ({
+            ...iv,
+            黨籍: cache.get(iv['委員名稱'])?.['黨籍'] || null,
+          }));
+        })
         .catch((e) => { this.errorIvods = e.message; })
         .finally(() => { this.loadingIvods = false; });
     },

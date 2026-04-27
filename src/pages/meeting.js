@@ -17,6 +17,7 @@ document.addEventListener('alpine:init', () => {
     transcript: [],
     currentTime: 0,
     activeIdx: -1,
+    isPlaying: false,
     hls: null,
 
     async init() {
@@ -24,7 +25,14 @@ document.addEventListener('alpine:init', () => {
       const id = params.get('id') || '168659';
 
       try {
-        this.ivod = await ly.ivod(id);
+        const [legCache, ivod] = await Promise.all([
+          ly.loadLegislatorsCache(),
+          ly.ivod(id),
+        ]);
+        if (ivod) {
+          ivod['黨籍'] = legCache.get(ivod['委員名稱'])?.['黨籍'] || null;
+        }
+        this.ivod = ivod;
         this.transcript = this.ivod?.transcript?.whisperx || [];
       } catch (e) {
         this.error = e.message;
@@ -52,6 +60,8 @@ document.addEventListener('alpine:init', () => {
         this.currentTime = video.currentTime;
         this.updateActive();
       });
+      video.addEventListener('play', () => { this.isPlaying = true; });
+      video.addEventListener('pause', () => { this.isPlaying = false; });
     },
 
     updateActive() {
@@ -74,6 +84,13 @@ document.addEventListener('alpine:init', () => {
       if (!video) return;
       video.currentTime = start;
       video.play();
+    },
+
+    togglePlay() {
+      const video = this.$refs.video;
+      if (!video) return;
+      if (video.paused) video.play();
+      else video.pause();
     },
 
     formatTime(s) {

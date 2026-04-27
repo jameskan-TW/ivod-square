@@ -332,6 +332,39 @@ a.sq-card,
   &.party-ind-dot { border-color: $party-ind-dot; }
 }
 
+// ---- Stat（統計卡，4 欄條帶用） ----
+.sq-stat {
+  background-color: $surface;
+  border: $border-md solid $line;
+  border-radius: $radius-md;
+  padding: 14px 12px;
+  box-shadow: $shadow-soft;
+  text-align: center;
+
+  .sq-stat-icon {
+    font-size: 16px;
+    margin-bottom: 4px;
+    color: $ink-tertiary;
+    line-height: 1;
+  }
+
+  .sq-stat-value {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: $ink-primary;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+
+  .sq-stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: $ink-tertiary;
+    letter-spacing: 0.05em;
+  }
+}
+
 // ---- Hero ----
 .sq-hero-title {
   font-size: clamp(36px, 5vw, 52px);
@@ -404,6 +437,44 @@ a.sq-card,
     transform: translateY(1px);
     box-shadow: 0 2px 0 $brand-ink;
     color: #fff;
+  }
+}
+
+// ============================================================================
+// 錄影頁 · 播放器 overlay
+// ============================================================================
+
+.sq-play-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(rgba(10, 22, 40, 0.1), rgba(10, 22, 40, 0.45));
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: linear-gradient(rgba(10, 22, 40, 0.2), rgba(10, 22, 40, 0.55));
+  }
+
+  .sq-play-icon {
+    width: 80px;
+    height: 80px;
+    background-color: $brand;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    transition: transform 0.15s ease;
+    padding-left: 4px; // ▶ 三角形視覺平衡
+  }
+
+  &:hover .sq-play-icon {
+    transform: scale(1.06);
   }
 }
 

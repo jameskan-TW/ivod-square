@@ -14,6 +14,7 @@ document.addEventListener('alpine:init', () => {
     error: null,
     member: null,
     ivods: [],
+    totalIvods: 0,
 
     async init() {
       const params = new URLSearchParams(location.search);
@@ -22,17 +23,44 @@ document.addEventListener('alpine:init', () => {
       const name = raw.replace(/[。．.,，、;；:：!！?？\s]+$/u, '');
 
       try {
-        const [member, ivods] = await Promise.all([
+        const [member, result] = await Promise.all([
           ly.legislator(name),
           ly.legislatorIvods(name, 1, 20),
         ]);
         this.member = member;
-        this.ivods = ivods || [];
+        this.ivods = result.ivods;
+        this.totalIvods = result.total;
       } catch (e) {
         this.error = e.message;
       } finally {
         this.loading = false;
       }
+    },
+
+    /** 統計條帶資料（client-side 算） */
+    get stats() {
+      const totalDuration = this.ivods.reduce((sum, iv) => {
+        const len = iv['影片長度'];
+        if (typeof len === 'string' && len.includes(':')) {
+          const parts = len.split(':').reverse();
+          return sum + parts.reduce((s, p, i) => s + Number(p) * Math.pow(60, i), 0);
+        }
+        return sum + (Number(len) || 0);
+      }, 0);
+      return {
+        total: this.totalIvods,
+        recentDuration: totalDuration,
+        latest: this.ivods[0]?.['日期'] || '—',
+        committees: (this.member?.['委員會'] || []).length,
+      };
+    },
+
+    formatTotalDuration(s) {
+      if (!s) return '—';
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      if (h > 0) return `${h}h ${m}m`;
+      return `${m}m`;
     },
 
     partyClass(party) {
