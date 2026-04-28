@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>所有立委 · 立院廣場</title>
+  </head>
+  <body x-data="membersPage">
+    <header class="border-bottom">
+      <div class="container py-3 d-flex justify-content-between align-items-center gap-3">
+        <a href="/" class="d-flex align-items-center gap-2 text-decoration-none">
+          <span class="sq-logo">▷</span>
+          <span class="fw-bold h5 mb-0">立院廣場</span>
+        </a>
+        <nav class="d-none d-md-flex gap-1 flex-grow-1 justify-content-center">
+          <a href="/" class="sq-tab">即時</a>
+          <a href="/schedule.html" class="sq-tab">議程</a>
+          <a href="/members.html" class="sq-tab">委員</a>
+          <a href="/committees.html" class="sq-tab">委員會</a>
+        </nav>
+        <form action="/search.html" method="get" class="sq-search d-none d-lg-flex align-items-center">
+          <span class="sq-search-icon">🔍</span>
+          <input type="search" name="q" placeholder="搜尋歷史發言..." />
+        </form>
+      </div>
+    </header>
+
+    <main class="container py-4">
+      <a href="/" class="sq-meta text-decoration-none d-inline-block mb-3">← 返回首頁</a>
+
+      <h1 class="display-6 fw-bold mb-4">所有立委 · 第 11 屆</h1>
+
+      <div x-show="loading" class="text-center py-4">
+        <div class="spinner-border" role="status" aria-hidden="true"></div>
+      </div>
+
+      <div x-show="error" class="alert alert-danger" role="alert">
+        載入失敗：<span x-text="error"></span>
+      </div>
+
+      <div x-show="!loading && !error">
+        <!-- 黨派 filter -->
+        <div class="d-flex flex-wrap gap-1 mb-4">
+          <button type="button" class="sq-tab" :class="{ active: filter === 'all' }" @click="filter='all'">
+            全部 <span class="sq-meta mono ms-1" x-text="counts.all"></span>
+          </button>
+          <button type="button" class="sq-tab" :class="{ active: filter === 'dpp' }" @click="filter='dpp'">
+            民進黨 <span class="sq-meta mono ms-1" x-text="counts.dpp"></span>
+          </button>
+          <button type="button" class="sq-tab" :class="{ active: filter === 'kmt' }" @click="filter='kmt'">
+            國民黨 <span class="sq-meta mono ms-1" x-text="counts.kmt"></span>
+          </button>
+          <button type="button" class="sq-tab" :class="{ active: filter === 'tpp' }" @click="filter='tpp'">
+            民眾黨 <span class="sq-meta mono ms-1" x-text="counts.tpp"></span>
+          </button>
+          <button type="button" class="sq-tab" :class="{ active: filter === 'ind' }" @click="filter='ind'">
+            無黨籍 <span class="sq-meta mono ms-1" x-text="counts.ind"></span>
+          </button>
+        </div>
+
+        <!-- 立委 grid -->
+        <div class="row g-2">
+          <template x-for="m in filteredMembers" :key="m['委員姓名']">
+            <div class="col-6 col-md-4 col-lg-3">
+              <a
+                :href="'/member.html?name=' + encodeURIComponent(m['委員姓名'])"
+                class="sq-card sq-card-link d-flex align-items-center gap-3"
+                style="padding: 12px 14px;"
+              >
+                <div class="sq-avatar size-md" :class="avatarPartyDotClass(m['黨籍'])">
+                  <span x-text="m['委員姓名']?.[0]"></span>
+                  <template x-if="m['照片位址']">
+                    <img
+                      :src="m['照片位址']"
+                      :alt="m['委員姓名']"
+                      onerror="this.style.display='none'"
+                    />
+                  </template>
+                </div>
+                <div class="flex-grow-1 min-w-0">
+                  <div class="fw-semibold text-truncate" x-text="m['委員姓名']"></div>
+                  <div class="sq-meta text-truncate" x-text="m['黨籍'] || '—'"></div>
+                </div>
+              </a>
+            </div>
+          </template>
+        </div>
+
+        <div x-show="filteredMembers.length === 0" class="sq-card text-secondary text-center mt-3">
+          無符合條件的立委
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="/src/pages/members.js"></script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
