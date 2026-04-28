@@ -3,12 +3,11 @@
 //
 // 回應結構分兩類：
 // - 單筆查詢：`{ error, id, data: {...}, supported_relations, relations }`
-// - 列表查詢：`{ total, page, limit, filter, ivods/legislators/meets: [...], ... }`
+// - 列表查詢：`{ total, page, limit, filter, ivods/legislators/meets/committees: [...], ... }`
 //
 // Filter syntax：直接把欄位名當 query param，如 `?委員名稱=陳昭姿`
-// （不是 `filter=欄位:=:值`，也不是 `filter[欄位]=值`）
 //
-// 欄位名在不同 endpoint 不一致：
+// 欄位名跨 endpoint 不一致：
 // - `/ivods` 用「委員名稱」
 // - `/legislators` 用「委員姓名」
 //
@@ -16,12 +15,15 @@
 // ============================================================================
 
 const BASE = 'https://v2.ly.govapi.tw';
-const CURRENT_TERM = 11;
+export const CURRENT_TERM = 11;
 
-// In-memory cache：當屆委員（按姓名 lookup 黨籍）。
-// IVOD 列表沒帶「黨籍」欄位，靠這個 cache 補。
+// 當屆委員 cache（按姓名 lookup 黨籍 / 委員會 / 照片）
 let _legCache = null;
 let _legCacheLoading = null;
+
+// 所有委員會 cache（只 18 筆）
+let _commCache = null;
+let _commCacheLoading = null;
 
 async function req(path) {
   const res = await fetch(`${BASE}${path}`);
@@ -38,7 +40,7 @@ export const ly = {
     return r.data;
   },
 
-  /** 最新 IVOD 列表（filter 當屆，page 1 已是最新在前） */
+  /** 最新 IVOD 列表 */
   latestIvods: async (limit = 20) => {
     const r = await req(`/ivods?屆=${CURRENT_TERM}&limit=${limit}`);
     return r.ivods || [];
@@ -52,7 +54,7 @@ export const ly = {
     return r.legislators?.[0];
   },
 
-  /** 委員的 IVOD（回傳 {total, ivods}，total 是該委員的全部發言筆數） */
+  /** 委員的 IVOD（回傳 {total, ivods}） */
   legislatorIvods: async (name, page = 1, limit = 20) => {
     const r = await req(
       `/ivods?委員名稱=${encodeURIComponent(name)}&page=${page}&limit=${limit}`
@@ -60,13 +62,13 @@ export const ly = {
     return { total: r.total || 0, ivods: r.ivods || [] };
   },
 
-  /** 最新會議（filter 當屆，page 1 已是最新在前） */
+  /** 最新會議 */
   latestMeets: async (limit = 20) => {
     const r = await req(`/meets?屆=${CURRENT_TERM}&limit=${limit}`);
     return r.meets || [];
   },
 
-  /** 載入當屆委員 cache（in-memory；首次呼叫才 fetch；給發言卡查黨派用） */
+  /** 載入當屆委員 cache */
   loadLegislatorsCache: async () => {
     if (_legCache) return _legCache;
     if (_legCacheLoading) return _legCacheLoading;
@@ -85,5 +87,38 @@ export const ly = {
       }
     })();
     return _legCacheLoading;
+  },
+
+  /** 所有委員會（cache，只 18 筆） */
+  committees: async () => {
+    if (_commCache) return _commCache;
+    if (_commCacheLoading) return _commCacheLoading;
+    _commCacheLoading = (async () => {
+      try {
+        const r = await req('/committees?limit=30');
+        _commCache = r.committees || [];
+        return _commCache;
+      } catch {
+        _commCache = [];
+        return _commCache;
+      }
+    })();
+    return _commCacheLoading;
+  },
+
+  /** 委員會的會議（filter 屆 + 委員會代碼；用 dot syntax filter） */
+  committeeMeets: async (committeeId, page = 1, limit = 20) => {
+    const r = await req(
+      `/meets?屆=${CURRENT_TERM}&會議資料.委員會代碼=${committeeId}&page=${page}&limit=${limit}`
+    );
+    return { total: r.total || 0, meets: r.meets || [] };
+  },
+
+  /** 全文搜尋 IVOD（LYAPI 支援 `?q=`，搜尋遍及多欄位含 transcript.whisperx.text） */
+  search: async (q, page = 1, limit = 20) => {
+    const r = await req(
+      `/ivods?q=${encodeURIComponent(q)}&page=${page}&limit=${limit}`
+    );
+    return { total: r.total || 0, ivods: r.ivods || [] };
   },
 };
