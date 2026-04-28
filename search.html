@@ -14,7 +14,7 @@
           <span class="fw-bold h5 mb-0">立院廣場</span>
         </a>
         <nav class="d-none d-md-flex gap-1 flex-grow-1 justify-content-center">
-          <a href="/" class="sq-tab">即時</a>
+          <a href="/" class="sq-tab">首頁</a>
           <a href="/schedule.html" class="sq-tab">議程</a>
           <a href="/members.html" class="sq-tab">委員</a>
           <a href="/committees.html" class="sq-tab">委員會</a>
@@ -88,7 +88,23 @@
                 </div>
                 <span class="chip-ai flex-shrink-0">⚡ AI</span>
               </div>
-              <div class="fw-semibold lh-base clamp-2" x-text="iv['會議名稱']"></div>
+
+              <!-- 會議名稱：命中時用 highlight 版本（含 <em> 標記） -->
+              <template x-if="iv['會議名稱:highlight']?.length > 0">
+                <div class="fw-semibold lh-base clamp-2 search-title" x-html="iv['會議名稱:highlight'][0]"></div>
+              </template>
+              <template x-if="!iv['會議名稱:highlight']?.length">
+                <div class="fw-semibold lh-base clamp-2" x-text="iv['會議名稱']"></div>
+              </template>
+
+              <!-- transcript 命中片段（最多 3 段） -->
+              <template x-if="iv['transcript.whisperx.text:highlight']?.length > 0">
+                <div class="search-snippets">
+                  <template x-for="(snip, i) in iv['transcript.whisperx.text:highlight'].slice(0, 3)" :key="i">
+                    <div class="search-snippet" x-html="'…' + snip + '…'"></div>
+                  </template>
+                </div>
+              </template>
             </a>
           </template>
 

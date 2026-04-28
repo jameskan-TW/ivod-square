@@ -28,7 +28,6 @@ $mark-highlight: #ffd84a;
 $ai-chip-bg:     #fff4d0;
 
 // ---- Status ----
-$state-live:     #ff3b30;
 $state-warning:  #d97706;
 $state-warn-bg:  #fef3c3;
 
@@ -224,34 +223,6 @@ mark {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-// ---- Live badge ----
-.badge-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
-  border-radius: $radius-full;
-  background-color: $state-live;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-
-  &::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    background-color: #fff;
-    border-radius: 50%;
-    animation: sq-pulse 1.2s ease-in-out infinite;
-  }
-}
-
-@keyframes sq-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%      { opacity: 0.4; transform: scale(0.85); }
 }
 
 // ---- Text utility ----
@@ -527,4 +498,43 @@ a.sq-card,
   padding-top: 3px;
   min-width: 44px;
   letter-spacing: 0.05em;
+}
+
+// ============================================================================
+// 搜尋頁 · highlight 片段
+// ============================================================================
+
+.search-snippets {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.search-snippet {
+  background-color: $bg-alt;
+  border-left: 3px solid $brand;
+  padding: 8px 12px;
+  border-radius: 0 6px 6px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: $ink-secondary;
+
+  em {
+    background-color: $mark-highlight;
+    color: $ink-primary;
+    font-style: normal;
+    font-weight: 700;
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+}
+
+.search-title em {
+  background-color: $mark-highlight;
+  color: $ink-primary;
+  font-style: normal;
+  font-weight: 700;
+  padding: 0 3px;
+  border-radius: 3px;
 }
