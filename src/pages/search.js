@@ -1,12 +1,14 @@
 // ============================================================================
 // 搜尋頁 Alpine 元件
 //
-// URL: /search.html?q=<keyword>
-// LYAPI `?q=` 支援全文搜尋（遍及多欄位含 transcript.whisperx.text）
+// URL: /search.html?q=<keyword>&page=<n>
+// LYAPI `?q=` 全文搜尋，含 highlight 欄位（會議名稱:highlight、transcript.whisperx.text:highlight）
 // ============================================================================
 
 import Alpine from 'alpinejs';
 import { ly } from '../lib/api.js';
+
+const PAGE_SIZE = 20;
 
 document.addEventListener('alpine:init', () => {
   Alpine.data('searchPage', () => ({
@@ -15,23 +17,28 @@ document.addEventListener('alpine:init', () => {
     query: '',
     ivods: [],
     total: 0,
+    page: 1,
+    totalPage: 0,
 
     async init() {
       const params = new URLSearchParams(location.search);
       const q = (params.get('q') || '').trim();
+      const p = Math.max(1, Number(params.get('page')) || 1);
       this.query = q;
-      if (q) await this.runSearch(q);
+      this.page = p;
+      if (q) await this.runSearch(q, p);
     },
 
-    async runSearch(q) {
+    async runSearch(q, page = 1) {
       this.loading = true;
       this.error = null;
       try {
         const [legCache, result] = await Promise.all([
           ly.loadLegislatorsCache(),
-          ly.search(q, 1, 20),
+          ly.search(q, page, PAGE_SIZE),
         ]);
         this.total = result.total;
+        this.totalPage = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
         this.ivods = result.ivods.map((iv) => ({
           ...iv,
           黨籍: legCache.get(iv['委員名稱'])?.['黨籍'] || null,
@@ -41,6 +48,16 @@ document.addEventListener('alpine:init', () => {
       } finally {
         this.loading = false;
       }
+    },
+
+    /** 換頁：直接 redirect 帶 ?q&page，URL 可分享 */
+    goPage(p) {
+      const target = Math.min(this.totalPage, Math.max(1, p));
+      if (target === this.page) return;
+      const url = new URL('/search.html', location.origin);
+      url.searchParams.set('q', this.query);
+      url.searchParams.set('page', String(target));
+      location.href = url.toString();
     },
 
     formatDuration(s) {

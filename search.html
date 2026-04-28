@@ -113,9 +113,12 @@
           </div>
         </div>
 
-        <p class="sq-meta text-center mt-4" x-show="ivods.length > 0 && total > 20">
-          顯示前 20 筆（共 <span x-text="total.toLocaleString()"></span> 筆）· 分頁功能未做
-        </p>
+        <!-- 分頁 -->
+        <div class="d-flex justify-content-between align-items-center gap-2 mt-4" x-show="totalPage > 1">
+          <button type="button" class="btn-square" :disabled="page <= 1" @click="goPage(page - 1)">← 上一頁</button>
+          <span class="sq-meta mono" x-text="page + ' / ' + totalPage"></span>
+          <button type="button" class="btn-square" :disabled="page >= totalPage" @click="goPage(page + 1)">下一頁 →</button>
+        </div>
       </div>
 
       <!-- 預設無查詢 -->

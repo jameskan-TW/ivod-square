@@ -404,13 +404,20 @@ a.sq-card,
   font-size: 14px;
   border: none;
   box-shadow: 0 3px 0 $brand-ink;
-  transition: transform 0.1s ease;
+  transition: transform 0.1s ease, opacity 0.1s ease;
   text-decoration: none;
 
   &:hover {
     transform: translateY(1px);
     box-shadow: 0 2px 0 $brand-ink;
     color: #fff;
+  }
+
+  &:disabled,
+  &[disabled] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
   }
 }
 
