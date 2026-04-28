@@ -457,11 +457,21 @@ a.sq-card,
 // ============================================================================
 
 .transcript-list {
-  max-height: 600px;
+  max-height: calc(100vh - 220px);
+  min-height: 320px;
   overflow-y: auto;
   border: $border-md solid $line;
   border-radius: $radius-md;
   background-color: $bg-alt;
+}
+
+// 桌面版（lg+）右側 transcript col 黏住
+@media (min-width: 992px) {
+  .meeting-transcript-col {
+    position: sticky;
+    top: 80px;
+    align-self: flex-start;
+  }
 }
 
 .transcript-seg {
