@@ -2,7 +2,12 @@
 // 錄影頁 Alpine 元件
 //
 // URL: /meeting.html?id=<IVOD_ID>
-// 預設 fallback id：168659（陳昭姿，海巡署組織法，2026-04-22）
+// 預設 fallback id：168659
+//
+// 功能：
+// - HLS 影片播放（hls.js）+ 自製大圓播放 overlay
+// - whisperx + pyannote 對應 → 每段 transcript 標 speaker、用顏色條區分
+// - 逐字稿內搜尋（client-side filter，標 matched 高亮）
 // ============================================================================
 
 import Alpine from 'alpinejs';
@@ -18,6 +23,7 @@ document.addEventListener('alpine:init', () => {
     currentTime: 0,
     activeIdx: -1,
     isPlaying: false,
+    searchQuery: '',
     hls: null,
 
     async init() {
@@ -33,7 +39,14 @@ document.addEventListener('alpine:init', () => {
           ivod['黨籍'] = legCache.get(ivod['委員名稱'])?.['黨籍'] || null;
         }
         this.ivod = ivod;
-        this.transcript = this.ivod?.transcript?.whisperx || [];
+
+        // whisperx 段對應 pyannote 找 speaker
+        const w = this.ivod?.transcript?.whisperx || [];
+        const p = this.ivod?.transcript?.pyannote || [];
+        this.transcript = w.map((seg) => ({
+          ...seg,
+          speaker: p.find((ps) => seg.start >= ps.start && seg.start < ps.end)?.speaker || null,
+        }));
       } catch (e) {
         this.error = e.message;
       } finally {
@@ -109,6 +122,36 @@ document.addEventListener('alpine:init', () => {
 
     avatarPartyDotClass(party) {
       return this.partyClass(party) + '-dot';
+    },
+
+    /** 為 SPEAKER_NN 配色（前 6 種固定，超過循環） */
+    speakerColor(speaker) {
+      if (!speaker) return 'transparent';
+      const palette = ['#2f8abf', '#2fa04a', '#bf2f8a', '#e88c2a', '#7a4abf', '#bfa12f'];
+      const num = parseInt(String(speaker).replace(/\D/g, ''), 10) || 0;
+      return palette[num % palette.length];
+    },
+
+    speakerLabel(speaker) {
+      if (!speaker) return '?';
+      const num = parseInt(String(speaker).replace(/\D/g, ''), 10) || 0;
+      return `發言者 ${num + 1}`;
+    },
+
+    speakerChanged(idx) {
+      if (idx === 0) return Boolean(this.transcript[idx]?.speaker);
+      return this.transcript[idx]?.speaker !== this.transcript[idx - 1]?.speaker;
+    },
+
+    /** 搜尋命中的 transcript 段 index */
+    get matchedIndexes() {
+      if (!this.searchQuery) return new Set();
+      const q = this.searchQuery;
+      const matches = new Set();
+      this.transcript.forEach((seg, idx) => {
+        if (seg.text.includes(q)) matches.add(idx);
+      });
+      return matches;
     },
   }));
 });

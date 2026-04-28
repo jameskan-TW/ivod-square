@@ -471,6 +471,7 @@ a.sq-card,
   text-align: left;
   padding: $spacing-sm $spacing-md;
   border: none;
+  border-left: 4px solid var(--speaker-color, transparent);
   border-bottom: 1px solid $line-soft;
   background: transparent;
   color: $ink-primary;
@@ -482,10 +483,14 @@ a.sq-card,
   &:hover      { background-color: $line-soft; }
   &:last-child { border-bottom: none; }
 
+  &.matched {
+    background-color: $brand-soft;
+  }
+
   &.active {
     background-color: $mark-highlight;
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: 0 8px 8px 0;
   }
 }
 
@@ -498,6 +503,75 @@ a.sq-card,
   padding-top: 3px;
   min-width: 44px;
   letter-spacing: 0.05em;
+}
+
+.transcript-text {
+  flex: 1;
+}
+
+.transcript-speaker-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  margin-right: 6px;
+  border-radius: $radius-full;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+.transcript-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background-color: $surface;
+  border: $border-md solid $line;
+  border-radius: $radius-full;
+
+  .transcript-search-icon {
+    color: $ink-tertiary;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .transcript-search-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 13px;
+    color: $ink-primary;
+    min-width: 0;
+
+    &::placeholder { color: $ink-tertiary; }
+  }
+
+  .transcript-search-clear {
+    border: none;
+    background-color: $line;
+    color: $ink-secondary;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1;
+    padding: 0;
+    flex-shrink: 0;
+
+    &:hover { background-color: $ink-tertiary; color: #fff; }
+  }
+
+  .transcript-search-count {
+    font-size: 11px;
+    color: $ink-tertiary;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
 }
 
 // ============================================================================

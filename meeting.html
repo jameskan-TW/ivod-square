@@ -105,17 +105,50 @@
               <span class="sq-meta mono" x-text="'AI · ' + transcript.length + ' 段'"></span>
             </div>
 
+            <!-- 逐字稿內搜尋 -->
+            <div class="transcript-search mb-2">
+              <span class="transcript-search-icon">🔍</span>
+              <input
+                type="search"
+                x-model="searchQuery"
+                class="transcript-search-input"
+                placeholder="在此影片字幕內搜尋..."
+              />
+              <button
+                type="button"
+                class="transcript-search-clear"
+                x-show="searchQuery"
+                @click="searchQuery=''"
+                aria-label="清除"
+              >×</button>
+              <span
+                class="transcript-search-count"
+                x-show="searchQuery"
+                x-text="matchedIndexes.size + ' 命中'"
+              ></span>
+            </div>
+
             <div class="transcript-list">
               <template x-for="(seg, idx) in transcript" :key="idx">
                 <button
                   type="button"
                   class="transcript-seg"
-                  :class="{ 'active': idx === activeIdx }"
+                  :class="{ 'active': idx === activeIdx, 'matched': matchedIndexes.has(idx) }"
+                  :style="`--speaker-color: ${speakerColor(seg.speaker)};`"
                   :data-seg-idx="idx"
                   @click="seekTo(seg.start)"
                 >
                   <span class="transcript-time" x-text="formatTime(seg.start)"></span>
-                  <span x-text="seg.text"></span>
+                  <span class="transcript-text">
+                    <template x-if="speakerChanged(idx) && seg.speaker">
+                      <span
+                        class="transcript-speaker-pill"
+                        :style="`background-color: ${speakerColor(seg.speaker)};`"
+                        x-text="speakerLabel(seg.speaker)"
+                      ></span>
+                    </template>
+                    <span x-text="seg.text"></span>
+                  </span>
                 </button>
               </template>
               <div x-show="transcript.length === 0" class="text-secondary small text-center py-4">
