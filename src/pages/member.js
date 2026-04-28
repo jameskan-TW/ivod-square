@@ -1,8 +1,8 @@
 // ============================================================================
 // 委員頁 Alpine 元件
 //
-// URL: /member.html?name=<委員姓名>
-// 預設 fallback：陳昭姿
+// URL: /member.html?name=<委員姓名>&session=<N>
+// 預設 fallback：陳昭姿、所有會期
 // ============================================================================
 
 import Alpine from 'alpinejs';
@@ -15,17 +15,22 @@ document.addEventListener('alpine:init', () => {
     member: null,
     ivods: [],
     totalIvods: 0,
+    name: '',
+    selectedSession: '',
 
     async init() {
       const params = new URLSearchParams(location.search);
       const raw = params.get('name') || '陳昭姿';
       // 去掉 URL 尾端常見標點（中文輸入法常自動加句號）
-      const name = raw.replace(/[。．.,，、;；:：!！?？\s]+$/u, '');
+      this.name = raw.replace(/[。．.,，、;;:：!！?？\s]+$/u, '');
+      this.selectedSession = params.get('session') || '';
 
       try {
         const [member, result] = await Promise.all([
-          ly.legislator(name),
-          ly.legislatorIvods(name, 1, 20),
+          ly.legislator(this.name),
+          ly.legislatorIvods(this.name, 1, 20, {
+            session: this.selectedSession || undefined,
+          }),
         ]);
         this.member = member;
         this.ivods = result.ivods;
@@ -37,7 +42,15 @@ document.addEventListener('alpine:init', () => {
       }
     },
 
-    /** 統計條帶資料（client-side 算） */
+    /** 切換會期：reload URL（可分享） */
+    changeSession(s) {
+      const url = new URL('/member.html', location.origin);
+      url.searchParams.set('name', this.name);
+      if (s) url.searchParams.set('session', s);
+      location.href = url.toString();
+    },
+
+    /** 統計條帶資料（client-side 算）*/
     get stats() {
       const totalDuration = this.ivods.reduce((sum, iv) => {
         const len = iv['影片長度'];
@@ -63,6 +76,16 @@ document.addEventListener('alpine:init', () => {
       return `${m}m`;
     },
 
+    formatDuration(s) {
+      if (s == null || s === '') return '—';
+      if (typeof s === 'string' && s.includes(':')) return s;
+      const n = Number(s);
+      if (Number.isNaN(n)) return String(s);
+      const m = Math.floor(n / 60);
+      const sec = Math.floor(n % 60);
+      return `${m}:${String(sec).padStart(2, '0')}`;
+    },
+
     partyClass(party) {
       if (!party) return 'party-ind';
       if (party.includes('民主進步黨') || party.includes('民進黨')) return 'party-dpp';
@@ -73,16 +96,6 @@ document.addEventListener('alpine:init', () => {
 
     avatarPartyDotClass(party) {
       return this.partyClass(party) + '-dot';
-    },
-
-    formatDuration(s) {
-      if (s == null || s === '') return '—';
-      if (typeof s === 'string' && s.includes(':')) return s; // 已是 "0:06:54" 格式
-      const n = Number(s);
-      if (Number.isNaN(n)) return String(s);
-      const m = Math.floor(n / 60);
-      const sec = Math.floor(n % 60);
-      return `${m}:${String(sec).padStart(2, '0')}`;
     },
   }));
 });

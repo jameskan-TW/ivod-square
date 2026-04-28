@@ -54,18 +54,34 @@ export const ly = {
     return r.legislators?.[0];
   },
 
-  /** 委員的 IVOD（回傳 {total, ivods}） */
-  legislatorIvods: async (name, page = 1, limit = 20) => {
-    const r = await req(
-      `/ivods?委員名稱=${encodeURIComponent(name)}&page=${page}&limit=${limit}`
-    );
+  /** 委員的 IVOD（回傳 {total, ivods}）；可選 opts.session 篩會期 */
+  legislatorIvods: async (name, page = 1, limit = 20, opts = {}) => {
+    const params = [
+      `委員名稱=${encodeURIComponent(name)}`,
+      `page=${page}`,
+      `limit=${limit}`,
+    ];
+    if (opts.session) params.push(`會期=${encodeURIComponent(opts.session)}`);
+    const r = await req(`/ivods?${params.join('&')}`);
     return { total: r.total || 0, ivods: r.ivods || [] };
   },
 
-  /** 最新會議 */
+  /** 最新會議（filter 當屆，page 1 已是最新在前） */
   latestMeets: async (limit = 20) => {
     const r = await req(`/meets?屆=${CURRENT_TERM}&limit=${limit}`);
     return r.meets || [];
+  },
+
+  /** 議程進階 filter（屆 / 會期 / 委員會代碼 任一可選） */
+  filterMeets: async ({ term, session, committeeId, page = 1, limit = 50 } = {}) => {
+    const params = [];
+    if (term) params.push(`屆=${term}`);
+    if (session) params.push(`會期=${encodeURIComponent(session)}`);
+    if (committeeId) params.push(`會議資料.委員會代碼=${encodeURIComponent(committeeId)}`);
+    params.push(`page=${page}`);
+    params.push(`limit=${limit}`);
+    const r = await req(`/meets?${params.join('&')}`);
+    return { total: r.total || 0, meets: r.meets || [] };
   },
 
   /** 載入當屆委員 cache */
@@ -114,7 +130,7 @@ export const ly = {
     return { total: r.total || 0, meets: r.meets || [] };
   },
 
-  /** 全文搜尋 IVOD（LYAPI 支援 `?q=`，搜尋遍及多欄位含 transcript.whisperx.text） */
+  /** 全文搜尋 IVOD（LYAPI 支援 `?q=`，遍及 transcript.whisperx.text） */
   search: async (q, page = 1, limit = 20) => {
     const r = await req(
       `/ivods?q=${encodeURIComponent(q)}&page=${page}&limit=${limit}`

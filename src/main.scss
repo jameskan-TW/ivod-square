@@ -166,6 +166,41 @@ mark {
   }
 }
 
+// ---- Mobile menu / burger ----
+[x-cloak] { display: none !important; }
+
+.sq-burger {
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  padding: 4px 10px;
+  cursor: pointer;
+  color: $ink-primary;
+  border-radius: $radius-md;
+  flex-shrink: 0;
+
+  &:hover { background-color: $line-soft; }
+}
+
+.sq-mobile-menu {
+  border-top: 1px solid $line-soft;
+  background-color: $bg-base;
+  position: relative;
+  z-index: 100;
+
+  .sq-tab {
+    text-align: left;
+    padding: 10px 16px;
+    border-radius: $radius-md;
+    width: 100%;
+  }
+
+  .sq-search {
+    width: 100%;
+    max-width: none;
+  }
+}
+
 // ---- Party pill ----
 .party-pill {
   display: inline-flex;

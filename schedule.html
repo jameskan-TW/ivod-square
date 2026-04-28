@@ -7,7 +7,7 @@
     <title>議程 · 立院廣場</title>
   </head>
   <body x-data="schedulePage">
-    <header class="border-bottom">
+    <header class="border-bottom" x-data="{ menuOpen: false }">
       <div class="container py-3 d-flex justify-content-between align-items-center gap-3">
         <a href="/" class="d-flex align-items-center gap-2 text-decoration-none">
           <span class="sq-logo">▷</span>
@@ -23,15 +23,65 @@
           <span class="sq-search-icon">🔍</span>
           <input type="search" name="q" placeholder="搜尋歷史發言..." />
         </form>
+        <button type="button" class="sq-burger d-md-none" @click="menuOpen = !menuOpen" aria-label="選單">☰</button>
+      </div>
+      <div class="sq-mobile-menu d-md-none" x-show="menuOpen" x-cloak>
+        <div class="container py-3 d-flex flex-column gap-2">
+          <nav class="d-flex flex-column gap-1">
+            <a href="/" class="sq-tab">首頁</a>
+            <a href="/schedule.html" class="sq-tab">議程</a>
+            <a href="/members.html" class="sq-tab">委員</a>
+            <a href="/committees.html" class="sq-tab">委員會</a>
+          </nav>
+          <form action="/search.html" method="get" class="sq-search d-flex align-items-center">
+            <span class="sq-search-icon">🔍</span>
+            <input type="search" name="q" placeholder="搜尋歷史發言..." />
+          </form>
+        </div>
       </div>
     </header>
 
     <main class="container py-4">
       <a href="/" class="sq-meta text-decoration-none d-inline-block mb-3">← 返回首頁</a>
 
-      <div class="d-flex justify-content-between align-items-baseline mb-4">
-        <h1 class="display-6 fw-bold mb-0">最新議程</h1>
+      <div class="d-flex justify-content-between align-items-baseline mb-3">
+        <h1 class="display-6 fw-bold mb-0">議程</h1>
         <span class="sq-meta mono">第 11 屆</span>
+      </div>
+
+      <!-- filter -->
+      <div class="d-flex flex-wrap gap-2 mb-4 align-items-center">
+        <select
+          x-model="filter.committeeId"
+          @change="apply()"
+          class="form-select form-select-sm"
+          style="max-width: 220px;"
+        >
+          <option value="">所有委員會</option>
+          <template x-for="c in committees" :key="c['委員會代號']">
+            <option :value="c['委員會代號']" x-text="c['委員會名稱']"></option>
+          </template>
+        </select>
+        <select
+          x-model="filter.session"
+          @change="apply()"
+          class="form-select form-select-sm"
+          style="max-width: 140px;"
+        >
+          <option value="">所有會期</option>
+          <option value="1">第 1 會期</option>
+          <option value="2">第 2 會期</option>
+          <option value="3">第 3 會期</option>
+          <option value="4">第 4 會期</option>
+          <option value="5">第 5 會期</option>
+        </select>
+        <button
+          type="button"
+          class="sq-tab"
+          x-show="hasFilter"
+          @click="clearFilter()"
+        >× 清除</button>
+        <span class="sq-meta ms-auto" x-show="!loading" x-text="total + ' 場'"></span>
       </div>
 
       <div x-show="loading" class="text-center py-5">

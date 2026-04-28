@@ -7,7 +7,7 @@
     <title>搜尋 · 立院廣場</title>
   </head>
   <body x-data="searchPage">
-    <header class="border-bottom">
+    <header class="border-bottom" x-data="{ menuOpen: false }">
       <div class="container py-3 d-flex justify-content-between align-items-center gap-3">
         <a href="/" class="d-flex align-items-center gap-2 text-decoration-none">
           <span class="sq-logo">▷</span>
@@ -21,8 +21,23 @@
         </nav>
         <form action="/search.html" method="get" class="sq-search d-none d-lg-flex align-items-center">
           <span class="sq-search-icon">🔍</span>
-          <input type="search" name="q" :value="query" placeholder="搜尋歷史發言..." />
+          <input type="search" name="q" placeholder="搜尋歷史發言..." />
         </form>
+        <button type="button" class="sq-burger d-md-none" @click="menuOpen = !menuOpen" aria-label="選單">☰</button>
+      </div>
+      <div class="sq-mobile-menu d-md-none" x-show="menuOpen" x-cloak>
+        <div class="container py-3 d-flex flex-column gap-2">
+          <nav class="d-flex flex-column gap-1">
+            <a href="/" class="sq-tab">首頁</a>
+            <a href="/schedule.html" class="sq-tab">議程</a>
+            <a href="/members.html" class="sq-tab">委員</a>
+            <a href="/committees.html" class="sq-tab">委員會</a>
+          </nav>
+          <form action="/search.html" method="get" class="sq-search d-flex align-items-center">
+            <span class="sq-search-icon">🔍</span>
+            <input type="search" name="q" placeholder="搜尋歷史發言..." />
+          </form>
+        </div>
       </div>
     </header>
 
@@ -38,8 +53,7 @@
             type="search"
             name="q"
             class="form-control"
-            placeholder="例如：長照、能源、AI、兒少保護"
-            :value="query"
+            placeholder="例如:長照、能源、AI、兒少保護"
             autofocus
           />
           <button type="submit" class="btn-square">搜尋</button>
