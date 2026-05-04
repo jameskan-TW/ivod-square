@@ -379,8 +379,18 @@ a.sq-card,
   font-size: clamp(36px, 5vw, 52px);
   font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 1.1;
+  line-height: 1.3;
   color: $ink-primary;
+
+  // 含 <mark> 的多行標題：避免黃底 padding 蓋到上一行字
+  mark {
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding: 0 6px;
+    line-height: 1.15;
+    display: inline-block;
+    margin-top: 0.1em;
+  }
 }
 
 .sq-hero-lead {
@@ -663,4 +673,170 @@ a.sq-card,
   font-weight: 700;
   padding: 0 3px;
   border-radius: 3px;
+}
+
+// ============================================================================
+// Topics（議題卡片 / 議題 hero / alias chip）
+// 各議題用 CSS variable `--cat-color` 指定分類主色
+// ============================================================================
+
+.topic-card {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-md;
+  padding: 18px 20px;
+  background: $surface;
+  border: $border-md solid $line;
+  border-radius: $radius-card;
+  border-left: 4px solid var(--cat-color, $ink-tertiary);
+  text-decoration: none;
+  color: inherit;
+  height: 100%;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-soft;
+    border-color: var(--cat-color, $brand);
+  }
+}
+
+.topic-card-featured {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--cat-color, $brand) 8%, $surface) 0%,
+    $surface 60%
+  );
+}
+
+.topic-card-emoji {
+  font-size: 32px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.topic-card-body {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.topic-card-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: $ink-primary;
+  letter-spacing: -0.01em;
+}
+
+.topic-card-cat {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: $radius-full;
+  background: color-mix(in srgb, var(--cat-color, $ink-tertiary) 15%, transparent);
+  color: var(--cat-color, $ink-secondary);
+  white-space: nowrap;
+}
+
+.topic-card-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: $ink-secondary;
+}
+
+.topic-cat-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+// ---- Topic detail page hero ----
+.topic-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-lg;
+  padding: 28px 28px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--cat-color, $brand) 12%, $surface) 0%,
+    $surface 70%
+  );
+  border: $border-md solid $line;
+  border-left: 6px solid var(--cat-color, $brand);
+  border-radius: $radius-lg;
+
+  @media (max-width: 575.98px) {
+    padding: 20px 20px;
+    gap: $spacing-md;
+  }
+}
+
+.topic-hero-emoji {
+  font-size: 56px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.topic-hero-name {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: $ink-primary;
+}
+
+.topic-hero-cat {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: $radius-full;
+  background: color-mix(in srgb, var(--cat-color, $ink-tertiary) 18%, transparent);
+  color: var(--cat-color, $ink-secondary);
+}
+
+.topic-hero-desc {
+  font-size: 15px;
+  line-height: 1.7;
+  color: $ink-secondary;
+}
+
+.topic-hero-body {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.topic-aliases {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.topic-alias-chip {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: $radius-full;
+  background: $bg-alt;
+  color: $ink-secondary;
+  text-decoration: none;
+  border: 1px solid $line-soft;
+  transition: background-color 0.12s ease, color 0.12s ease;
+
+  &:hover {
+    background: var(--cat-color, $brand);
+    color: $surface;
+    border-color: transparent;
+  }
+}
+
+// 側欄 Top 委員 row（連結重置）
+.topic-top-row {
+  color: inherit;
+
+  &:hover {
+    background: $bg-alt;
+    border-radius: $radius-sm;
+  }
 }

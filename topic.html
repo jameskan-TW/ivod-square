@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>議題 · 立院廣場</title>
+  </head>
+  <body x-data="topicPage">
+    <header class="border-bottom" x-data="{ menuOpen: false }">
+      <div class="container py-3 d-flex justify-content-between align-items-center gap-3">
+        <a href="/" class="d-flex align-items-center gap-2 text-decoration-none">
+          <span class="sq-logo">▷</span>
+          <span class="fw-bold h5 mb-0">立院廣場</span>
+        </a>
+        <nav class="d-none d-md-flex gap-1 flex-grow-1 justify-content-center">
+          <a href="/" class="sq-tab">首頁</a>
+          <a href="/schedule.html" class="sq-tab">議程</a>
+          <a href="/members.html" class="sq-tab">委員</a>
+          <a href="/committees.html" class="sq-tab">委員會</a>
+          <a href="/topics.html" class="sq-tab">議題</a>
+        </nav>
+        <form action="/search.html" method="get" class="sq-search d-none d-lg-flex align-items-center">
+          <span class="sq-search-icon">🔍</span>
+          <input type="search" name="q" placeholder="搜尋歷史發言..." />
+        </form>
+        <button type="button" class="sq-burger d-md-none" @click="menuOpen = !menuOpen" aria-label="選單">☰</button>
+      </div>
+      <div class="sq-mobile-menu d-md-none" x-show="menuOpen" x-cloak>
+        <div class="container py-3 d-flex flex-column gap-2">
+          <nav class="d-flex flex-column gap-1">
+            <a href="/" class="sq-tab">首頁</a>
+            <a href="/schedule.html" class="sq-tab">議程</a>
+            <a href="/members.html" class="sq-tab">委員</a>
+            <a href="/committees.html" class="sq-tab">委員會</a>
+            <a href="/topics.html" class="sq-tab">議題</a>
+          </nav>
+          <form action="/search.html" method="get" class="sq-search d-flex align-items-center">
+            <span class="sq-search-icon">🔍</span>
+            <input type="search" name="q" placeholder="搜尋歷史發言..." />
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <main class="container py-4">
+      <a href="/topics.html" class="sq-meta text-decoration-none d-inline-block mb-3">← 所有議題</a>
+
+      <!-- loading -->
+      <div x-show="loading" class="text-center py-4">
+        <div class="spinner-border" role="status" aria-hidden="true"></div>
+      </div>
+
+      <!-- error -->
+      <div x-show="error" class="alert alert-danger" role="alert">
+        載入失敗：<span x-text="error"></span>
+      </div>
+
+      <div x-show="!loading && !error && topic">
+        <!-- Hero -->
+        <section
+          class="topic-hero mb-4"
+          :style="'--cat-color: ' + (category?.color || '#888')"
+        >
+          <div class="topic-hero-emoji" x-text="topic?.emoji"></div>
+          <div class="topic-hero-body">
+            <div class="d-flex align-items-baseline gap-2 mb-1 flex-wrap">
+              <h1 class="topic-hero-name mb-0" x-text="topic?.name"></h1>
+              <span class="topic-hero-cat" x-text="category?.name"></span>
+            </div>
+            <p class="topic-hero-desc mb-3" x-text="topic?.description"></p>
+            <div class="topic-aliases" x-show="topic?.aliases?.length">
+              <span class="sq-meta me-1">相關詞:</span>
+              <template x-for="a in topic.aliases" :key="a">
+                <a :href="aliasUrl(a)" class="topic-alias-chip" x-text="'#' + a"></a>
+              </template>
+            </div>
+          </div>
+        </section>
+
+        <div class="row g-4">
+          <!-- 主要：IVOD 列表 -->
+          <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-baseline mb-3">
+              <h2 class="h5 fw-bold mb-0">相關發言</h2>
+              <span class="sq-meta mono" x-text="'共 ' + total.toLocaleString() + ' 筆'"></span>
+            </div>
+
+            <div class="d-flex flex-column gap-3">
+              <template x-for="iv in ivods" :key="iv.IVOD_ID">
+                <a :href="'/meeting.html?id=' + iv.IVOD_ID" class="sq-card sq-card-link">
+                  <div class="d-flex align-items-start gap-3 mb-2">
+                    <div class="sq-avatar size-md" :class="avatarPartyDotClass(iv['黨籍'])">
+                      <span x-text="iv['委員名稱']?.[0] || '?'"></span>
+                    </div>
+                    <div class="flex-grow-1 min-w-0">
+                      <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="fw-bold" x-text="iv['委員名稱']"></span>
+                        <template x-if="iv['黨籍']">
+                          <span class="party-pill" :class="partyClass(iv['黨籍'])" x-text="iv['黨籍']"></span>
+                        </template>
+                      </div>
+                      <div class="sq-meta mt-1">
+                        <span x-text="iv['日期']"></span>
+                        <span class="mx-1">·</span>
+                        <span x-text="'⏱ ' + formatDuration(iv['影片長度'])"></span>
+                      </div>
+                    </div>
+                    <span class="chip-ai flex-shrink-0">⚡ AI</span>
+                  </div>
+
+                  <template x-if="iv['會議名稱:highlight']?.length > 0">
+                    <div class="fw-semibold lh-base clamp-2 search-title" x-html="iv['會議名稱:highlight'][0]"></div>
+                  </template>
+                  <template x-if="!iv['會議名稱:highlight']?.length">
+                    <div class="fw-semibold lh-base clamp-2" x-text="iv['會議名稱']"></div>
+                  </template>
+
+                  <template x-if="iv['transcript.whisperx.text:highlight']?.length > 0">
+                    <div class="search-snippets">
+                      <template x-for="(snip, i) in iv['transcript.whisperx.text:highlight'].slice(0, 3)" :key="i">
+                        <div class="search-snippet" x-html="'…' + snip + '…'"></div>
+                      </template>
+                    </div>
+                  </template>
+                </a>
+              </template>
+
+              <div x-show="ivods.length === 0" class="sq-card text-secondary text-center">
+                沒有找到「<span x-text="topic?.name"></span>」相關發言
+              </div>
+            </div>
+
+            <!-- 分頁 -->
+            <div class="d-flex justify-content-between align-items-center gap-2 mt-4" x-show="totalPage > 1">
+              <button type="button" class="btn-square" :disabled="page <= 1" @click="goPage(page - 1)">← 上一頁</button>
+              <span class="sq-meta mono" x-text="page + ' / ' + totalPage"></span>
+              <button type="button" class="btn-square" :disabled="page >= totalPage" @click="goPage(page + 1)">下一頁 →</button>
+            </div>
+          </div>
+
+          <!-- 側欄：統計 -->
+          <aside class="col-lg-4">
+            <div class="sq-card mb-3" x-show="page === 1 && sampleSize > 0">
+              <div class="sq-meta mb-1">📈 近 30 天提及</div>
+              <div class="display-6 fw-bold mb-1" x-text="recentCount"></div>
+              <div class="sq-meta" x-text="'樣本：最近 ' + sampleSize + ' 筆'"></div>
+            </div>
+
+            <div class="sq-card" x-show="page === 1 && topMembers.length > 0">
+              <div class="sq-meta fw-bold mb-3">🎙️ 最常發言委員</div>
+              <template x-for="(m, i) in topMembers" :key="m.name">
+                <a
+                  :href="'/member.html?name=' + encodeURIComponent(m.name)"
+                  class="d-flex align-items-center gap-2 py-2 text-decoration-none topic-top-row"
+                  :class="i < topMembers.length - 1 ? 'border-bottom' : ''"
+                >
+                  <div class="sq-avatar size-sm" :class="avatarPartyDotClass(m.party)">
+                    <span x-text="m.name[0]"></span>
+                  </div>
+                  <div class="flex-grow-1 min-w-0">
+                    <div class="fw-bold" x-text="m.name"></div>
+                    <template x-if="m.party">
+                      <span class="party-pill" :class="partyClass(m.party)" x-text="m.party"></span>
+                    </template>
+                  </div>
+                  <span class="sq-meta mono" x-text="m.count + ' 次'"></span>
+                </a>
+              </template>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="/src/pages/topic.js"></script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

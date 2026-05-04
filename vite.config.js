@@ -20,6 +20,8 @@ export default defineConfig({
         committee:   resolve(__dirname, 'committee.html'),
         committees:  resolve(__dirname, 'committees.html'),
         search:      resolve(__dirname, 'search.html'),
+        topics:      resolve(__dirname, 'topics.html'),
+        topic:       resolve(__dirname, 'topic.html'),
       },
     },
   },

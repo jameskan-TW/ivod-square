@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>議題 · 立院廣場</title>
+  </head>
+  <body x-data="topicsPage">
+    <header class="border-bottom" x-data="{ menuOpen: false }">
+      <div class="container py-3 d-flex justify-content-between align-items-center gap-3">
+        <a href="/" class="d-flex align-items-center gap-2 text-decoration-none">
+          <span class="sq-logo">▷</span>
+          <span class="fw-bold h5 mb-0">立院廣場</span>
+        </a>
+        <nav class="d-none d-md-flex gap-1 flex-grow-1 justify-content-center">
+          <a href="/" class="sq-tab">首頁</a>
+          <a href="/schedule.html" class="sq-tab">議程</a>
+          <a href="/members.html" class="sq-tab">委員</a>
+          <a href="/committees.html" class="sq-tab">委員會</a>
+          <a href="/topics.html" class="sq-tab">議題</a>
+        </nav>
+        <form action="/search.html" method="get" class="sq-search d-none d-lg-flex align-items-center">
+          <span class="sq-search-icon">🔍</span>
+          <input type="search" name="q" placeholder="搜尋歷史發言..." />
+        </form>
+        <button type="button" class="sq-burger d-md-none" @click="menuOpen = !menuOpen" aria-label="選單">☰</button>
+      </div>
+      <div class="sq-mobile-menu d-md-none" x-show="menuOpen" x-cloak>
+        <div class="container py-3 d-flex flex-column gap-2">
+          <nav class="d-flex flex-column gap-1">
+            <a href="/" class="sq-tab">首頁</a>
+            <a href="/schedule.html" class="sq-tab">議程</a>
+            <a href="/members.html" class="sq-tab">委員</a>
+            <a href="/committees.html" class="sq-tab">委員會</a>
+            <a href="/topics.html" class="sq-tab">議題</a>
+          </nav>
+          <form action="/search.html" method="get" class="sq-search d-flex align-items-center">
+            <span class="sq-search-icon">🔍</span>
+            <input type="search" name="q" placeholder="搜尋歷史發言..." />
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <main class="container py-4">
+      <a href="/" class="sq-meta text-decoration-none d-inline-block mb-3">← 返回首頁</a>
+
+      <h1 class="display-6 fw-bold mb-2">議題</h1>
+      <p class="sq-meta mb-4">用議題視角看立法院討論——每個議題彙整相關 IVOD 發言、最常發言的委員與近期熱度</p>
+
+      <div x-show="loading" class="text-center py-4">
+        <div class="spinner-border" role="status" aria-hidden="true"></div>
+      </div>
+
+      <div x-show="error" class="alert alert-danger" role="alert">
+        載入失敗：<span x-text="error"></span>
+      </div>
+
+      <div x-show="!loading && !error">
+        <!-- Featured -->
+        <section class="mb-5" x-show="featured.length > 0">
+          <h2 class="h5 fw-bold mb-3">⭐ 精選議題</h2>
+          <div class="row g-3">
+            <template x-for="t in featured" :key="t.id">
+              <div class="col-md-6 col-lg-4">
+                <a
+                  :href="'/topic.html?id=' + t.id"
+                  class="topic-card topic-card-featured sq-card-link"
+                  :style="'--cat-color: ' + (categories.find(c => c.id === t.category)?.color || '#888')"
+                >
+                  <div class="topic-card-emoji" x-text="t.emoji"></div>
+                  <div class="topic-card-body">
+                    <div class="d-flex align-items-baseline gap-2 mb-1">
+                      <h3 class="topic-card-name mb-0" x-text="t.name"></h3>
+                      <span class="topic-card-cat" x-text="categories.find(c => c.id === t.category)?.name"></span>
+                    </div>
+                    <p class="topic-card-desc mb-0" x-text="t.description"></p>
+                  </div>
+                </a>
+              </div>
+            </template>
+          </div>
+        </section>
+
+        <!-- 按分類分組 -->
+        <template x-for="group in groupedByCategory" :key="group.id">
+          <section class="mb-4">
+            <h2 class="h5 fw-bold mb-3 d-flex align-items-center gap-2">
+              <span class="topic-cat-dot" :style="'background:' + group.color"></span>
+              <span x-text="group.name"></span>
+              <span class="sq-meta mono" x-text="'(' + group.items.length + ')'"></span>
+            </h2>
+            <div class="row g-3">
+              <template x-for="t in group.items" :key="t.id">
+                <div class="col-md-6 col-lg-4">
+                  <a
+                    :href="'/topic.html?id=' + t.id"
+                    class="topic-card sq-card-link"
+                    :style="'--cat-color: ' + group.color"
+                  >
+                    <div class="topic-card-emoji" x-text="t.emoji"></div>
+                    <div class="topic-card-body">
+                      <h3 class="topic-card-name mb-1" x-text="t.name"></h3>
+                      <p class="topic-card-desc mb-0" x-text="t.description"></p>
+                    </div>
+                  </a>
+                </div>
+              </template>
+            </div>
+          </section>
+        </template>
+      </div>
+    </main>
+
+    <script type="module" src="/src/pages/topics.js"></script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

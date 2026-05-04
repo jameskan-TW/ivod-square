@@ -1,0 +1,237 @@
+{
+  "version": "2026-04-29",
+  "categories": [
+    { "id": "welfare",     "name": "社福民生", "color": "#f59e0b" },
+    { "id": "economy",     "name": "勞動經濟", "color": "#3b82f6" },
+    { "id": "environment", "name": "環境能源", "color": "#10b981" },
+    { "id": "education",   "name": "教育文化", "color": "#8b5cf6" },
+    { "id": "foreign",     "name": "外交國防", "color": "#dc2626" },
+    { "id": "tech",        "name": "科技產業", "color": "#06b6d4" },
+    { "id": "justice",     "name": "法治治理", "color": "#6366f1" },
+    { "id": "rights",      "name": "性平人權", "color": "#ec4899" },
+    { "id": "transport",   "name": "交通建設", "color": "#f97316" },
+    { "id": "agriculture", "name": "農業食安", "color": "#ca8a04" }
+  ],
+  "topics": [
+    {
+      "id": "energy",
+      "name": "能源轉型",
+      "emoji": "⚡",
+      "category": "environment",
+      "primary_query": "能源轉型",
+      "aliases": ["核能", "核四", "核三", "綠電", "光電", "風電", "再生能源", "電價"],
+      "description": "核能存廢、再生能源占比、電價政策",
+      "featured": true,
+      "priority": 1
+    },
+    {
+      "id": "elderly-care",
+      "name": "長照高齡",
+      "emoji": "👵",
+      "category": "welfare",
+      "primary_query": "長照",
+      "aliases": ["高齡", "失智", "居家照顧", "長期照顧", "長照2.0"],
+      "description": "長照2.0、失智照護、居家服務量能",
+      "featured": true,
+      "priority": 2
+    },
+    {
+      "id": "ai-digital",
+      "name": "AI 與數位",
+      "emoji": "🤖",
+      "category": "tech",
+      "primary_query": "人工智慧",
+      "aliases": ["AI", "數位部", "演算法", "生成式", "ChatGPT"],
+      "description": "AI 治理、數位部職能、演算法問責",
+      "featured": true,
+      "priority": 3
+    },
+    {
+      "id": "semiconductor",
+      "name": "半導體",
+      "emoji": "💾",
+      "category": "tech",
+      "primary_query": "半導體",
+      "aliases": ["晶片", "台積電", "出口管制", "晶片法案"],
+      "description": "晶片產業、出口管制、產業群聚",
+      "featured": true,
+      "priority": 4
+    },
+    {
+      "id": "fraud",
+      "name": "詐騙打擊",
+      "emoji": "🚨",
+      "category": "justice",
+      "primary_query": "詐騙",
+      "aliases": ["詐欺", "詐團", "打詐", "車手", "境外詐騙"],
+      "description": "打詐專法、境外詐團、金融阻詐",
+      "featured": true,
+      "priority": 5
+    },
+    {
+      "id": "defense",
+      "name": "國防軍購",
+      "emoji": "🛡️",
+      "category": "foreign",
+      "primary_query": "國防預算",
+      "aliases": ["軍購", "F-16", "潛艦", "後備", "義務役"],
+      "description": "軍購預算、後備動員、義務役延長",
+      "featured": true,
+      "priority": 6
+    },
+    {
+      "id": "health-insurance",
+      "name": "健保",
+      "emoji": "🏥",
+      "category": "welfare",
+      "primary_query": "健保",
+      "aliases": ["全民健康保險", "部分負擔", "健保費", "藥價"],
+      "description": "健保財務、部分負擔、藥價政策",
+      "featured": false,
+      "priority": 10
+    },
+    {
+      "id": "low-birth",
+      "name": "少子化",
+      "emoji": "👶",
+      "category": "welfare",
+      "primary_query": "少子化",
+      "aliases": ["育兒", "托育", "生育率", "公托", "育嬰假"],
+      "description": "生育獎勵、公共托育、育嬰假",
+      "featured": false,
+      "priority": 11
+    },
+    {
+      "id": "housing",
+      "name": "居住正義",
+      "emoji": "🏠",
+      "category": "welfare",
+      "primary_query": "社會住宅",
+      "aliases": ["包租代管", "囤房稅", "居住", "租金補貼", "平均地權"],
+      "description": "社宅供給、囤房稅、租金補貼",
+      "featured": false,
+      "priority": 12
+    },
+    {
+      "id": "labor",
+      "name": "勞動權益",
+      "emoji": "👷",
+      "category": "economy",
+      "primary_query": "最低工資",
+      "aliases": ["勞權", "勞基法", "加班", "過勞", "勞動部"],
+      "description": "最低工資、加班費、過勞認定",
+      "featured": false,
+      "priority": 13
+    },
+    {
+      "id": "inflation",
+      "name": "物價通膨",
+      "emoji": "💰",
+      "category": "economy",
+      "primary_query": "物價",
+      "aliases": ["通膨", "CPI", "民生物資", "蛋價"],
+      "description": "民生物價、通膨壓力、平抑措施",
+      "featured": false,
+      "priority": 14
+    },
+    {
+      "id": "climate",
+      "name": "氣候變遷",
+      "emoji": "🌍",
+      "category": "environment",
+      "primary_query": "氣候變遷",
+      "aliases": ["碳費", "淨零", "排碳", "減碳", "氣候法"],
+      "description": "碳費徵收、淨零路徑、氣候法",
+      "featured": false,
+      "priority": 15
+    },
+    {
+      "id": "education-reform",
+      "name": "教育改革",
+      "emoji": "📚",
+      "category": "education",
+      "primary_query": "108課綱",
+      "aliases": ["課綱", "學測", "教改", "學習歷程"],
+      "description": "108 課綱、學習歷程、考招制度",
+      "featured": false,
+      "priority": 16
+    },
+    {
+      "id": "university-exit",
+      "name": "大學退場",
+      "emoji": "🎓",
+      "category": "education",
+      "primary_query": "大學退場",
+      "aliases": ["私校", "退場條例", "高教", "招生不足"],
+      "description": "私校退場、高教資源整併",
+      "featured": false,
+      "priority": 17
+    },
+    {
+      "id": "cross-strait",
+      "name": "兩岸關係",
+      "emoji": "🌊",
+      "category": "foreign",
+      "primary_query": "兩岸",
+      "aliases": ["中共", "台海", "統戰", "中國", "九二共識"],
+      "description": "兩岸交流、台海情勢、統戰滲透",
+      "featured": false,
+      "priority": 18
+    },
+    {
+      "id": "judicial-reform",
+      "name": "司法改革",
+      "emoji": "⚖️",
+      "category": "justice",
+      "primary_query": "司法改革",
+      "aliases": ["國民法官", "檢察", "法官", "司改"],
+      "description": "國民法官制、檢察體系、法官淘汰",
+      "featured": false,
+      "priority": 19
+    },
+    {
+      "id": "gender-equality",
+      "name": "性別平等",
+      "emoji": "🌈",
+      "category": "rights",
+      "primary_query": "性平",
+      "aliases": ["性騷擾", "MeToo", "同婚", "性別平等", "性別暴力"],
+      "description": "性騷防治、同婚權益、性別主流化",
+      "featured": false,
+      "priority": 20
+    },
+    {
+      "id": "migrant-workers",
+      "name": "移工新住民",
+      "emoji": "🌏",
+      "category": "rights",
+      "primary_query": "移工",
+      "aliases": ["外籍", "仲介", "新住民", "外勞", "看護"],
+      "description": "移工權益、仲介制度、新住民",
+      "featured": false,
+      "priority": 21
+    },
+    {
+      "id": "pedestrian-safety",
+      "name": "行人交通",
+      "emoji": "🚸",
+      "category": "transport",
+      "primary_query": "行人安全",
+      "aliases": ["交通", "車禍", "路口", "行人地獄", "斑馬線"],
+      "description": "行人地獄、路口設計、交通改革",
+      "featured": false,
+      "priority": 22
+    },
+    {
+      "id": "food-safety",
+      "name": "食安進口",
+      "emoji": "🥚",
+      "category": "agriculture",
+      "primary_query": "食安",
+      "aliases": ["萊豬", "雞蛋", "進口", "食品安全", "蘇丹紅"],
+      "description": "進口食品、食安事件、農藥殘留",
+      "featured": false,
+      "priority": 23
+    }
+  ]
+}
