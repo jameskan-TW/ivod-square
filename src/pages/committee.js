@@ -43,19 +43,17 @@ document.addEventListener('alpine:init', () => {
 
       try {
         const [allComm, legCache] = await Promise.all([
-          ly.committees(),
+          ly.activeCommittees(),
           ly.loadLegislatorsCache(),
         ]);
 
-        // 解析 id：URL 沒給就找第一個常設委員會（類別=1）
-        // list 前幾筆是「舊委員會」（類別=3），沒當屆常駐委員
-        const firstActive = allComm.find((c) => String(c['委員會類別']) === '1');
-        const id = requestedId || String(firstActive?.['委員會代號'] || allComm[0]?.['委員會代號'] || '');
+        // 解析 id：URL 沒給就用第一個現行委員會
+        const id = requestedId || String(allComm[0]?.['委員會代號'] || '');
         this.committee = allComm.find(
           (c) => String(c['委員會代號']) === String(id)
         );
 
-        // 拿該委員會會議（filter `會議資料.委員會代碼` dot syntax）
+        // 拿該委員會會議（filter 委員會代號）
         if (id) {
           try {
             const mResult = await ly.committeeMeets(id, 1, 20);

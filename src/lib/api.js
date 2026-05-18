@@ -25,6 +25,10 @@ let _legCacheLoading = null;
 let _commCache = null;
 let _commCacheLoading = null;
 
+// 當屆現行委員會 cache（從 meets 資料推導）
+let _activeCommCache = null;
+let _activeCommCacheLoading = null;
+
 async function req(path) {
   const res = await fetch(`${BASE}${path}`);
   if (!res.ok) throw new Error(`LYAPI ${res.status}: ${path}`);
@@ -72,12 +76,12 @@ export const ly = {
     return r.meets || [];
   },
 
-  /** 議程進階 filter（屆 / 會期 / 委員會代碼 任一可選） */
+  /** 議程進階 filter（屆 / 會期 / 委員會代號 任一可選） */
   filterMeets: async ({ term, session, committeeId, page = 1, limit = 50 } = {}) => {
     const params = [];
     if (term) params.push(`屆=${term}`);
     if (session) params.push(`會期=${encodeURIComponent(session)}`);
-    if (committeeId) params.push(`會議資料.委員會代碼=${encodeURIComponent(committeeId)}`);
+    if (committeeId) params.push(`委員會代號=${encodeURIComponent(committeeId)}`);
     params.push(`page=${page}`);
     params.push(`limit=${limit}`);
     const r = await req(`/meets?${params.join('&')}`);
@@ -122,12 +126,43 @@ export const ly = {
     return _commCacheLoading;
   },
 
-  /** 委員會的會議（filter 屆 + 委員會代碼；用 dot syntax filter） */
+  /** 委員會的會議（filter 屆 + 委員會代號） */
   committeeMeets: async (committeeId, page = 1, limit = 20) => {
     const r = await req(
-      `/meets?屆=${CURRENT_TERM}&會議資料.委員會代碼=${committeeId}&page=${page}&limit=${limit}`
+      `/meets?屆=${CURRENT_TERM}&委員會代號=${committeeId}&page=${page}&limit=${limit}`
     );
     return { total: r.total || 0, meets: r.meets || [] };
+  },
+
+  /** 當屆現行委員會（從 meets 推導；/committees 只有舊式委員會） */
+  activeCommittees: async () => {
+    if (_activeCommCache) return _activeCommCache;
+    if (_activeCommCacheLoading) return _activeCommCacheLoading;
+    _activeCommCacheLoading = (async () => {
+      try {
+        const r = await req(`/meets?屆=${CURRENT_TERM}&limit=200`);
+        const seen = new Map();
+        for (const m of r.meets || []) {
+          const codes = m['委員會代號'];
+          const strs = m['委員會代號:str'];
+          if (Array.isArray(codes) && Array.isArray(strs)) {
+            for (let i = 0; i < codes.length; i++) {
+              if (codes[i] != null && !seen.has(codes[i])) {
+                seen.set(codes[i], strs[i]);
+              }
+            }
+          }
+        }
+        _activeCommCache = Array.from(seen.entries())
+          .sort((a, b) => a[0] - b[0])
+          .map(([code, name]) => ({ '委員會代號': code, '委員會名稱': name }));
+        return _activeCommCache;
+      } catch {
+        _activeCommCache = [];
+        return _activeCommCache;
+      }
+    })();
+    return _activeCommCacheLoading;
   },
 
   /** 全文搜尋 IVOD（LYAPI 支援 `?q=`，遍及 transcript.whisperx.text） */

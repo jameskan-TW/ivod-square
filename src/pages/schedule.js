@@ -27,7 +27,7 @@ document.addEventListener('alpine:init', () => {
 
       try {
         const [comms, result] = await Promise.all([
-          ly.committees(),
+          ly.activeCommittees(),
           ly.filterMeets({
             term: CURRENT_TERM,
             session: this.filter.session || undefined,
@@ -35,8 +35,7 @@ document.addEventListener('alpine:init', () => {
             limit: 50,
           }),
         ]);
-        // dropdown 只列常設委員會（排除舊 / 特種，避免雜亂）
-        this.committees = comms.filter((c) => String(c['委員會類別']) === '1');
+        this.committees = comms;
         this.meets = result.meets;
         this.total = result.total;
       } catch (e) {

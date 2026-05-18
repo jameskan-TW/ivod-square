@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>所有委員會 · 立院廣場</title>
+    <title>所有委員會 · LegisSearch</title>
   </head>
   <body x-data="committeesPage">
     <header class="border-bottom" x-data="{ menuOpen: false }">
       <div class="container py-3 d-flex justify-content-between align-items-center gap-3">
         <a href="/" class="d-flex align-items-center gap-2 text-decoration-none">
           <span class="sq-logo">▷</span>
-          <span class="fw-bold h5 mb-0">立院廣場</span>
+          <span class="fw-bold h5 mb-0">LegisSearch</span>
         </a>
         <nav class="d-none d-md-flex gap-1 flex-grow-1 justify-content-center">
           <a href="/" class="sq-tab">首頁</a>
@@ -19,6 +19,8 @@
           <a href="/members.html" class="sq-tab">委員</a>
           <a href="/committees.html" class="sq-tab">委員會</a>
           <a href="/topics.html" class="sq-tab">議題</a>
+          <a href="/map.html" class="sq-tab">地圖</a>
+          <a href="/guide.html" class="sq-tab">說明</a>
         </nav>
         <form action="/search.html" method="get" class="sq-search d-none d-lg-flex align-items-center">
           <span class="sq-search-icon">🔍</span>
@@ -34,6 +36,8 @@
             <a href="/members.html" class="sq-tab">委員</a>
             <a href="/committees.html" class="sq-tab">委員會</a>
             <a href="/topics.html" class="sq-tab">議題</a>
+            <a href="/map.html" class="sq-tab">地圖</a>
+            <a href="/guide.html" class="sq-tab">說明</a>
           </nav>
           <form action="/search.html" method="get" class="sq-search d-flex align-items-center">
             <span class="sq-search-icon">🔍</span>
@@ -57,31 +61,22 @@
       </div>
 
       <div x-show="!loading && !error">
-        <template x-for="group in committeesByCategory" :key="group.cat">
-          <section class="mb-4">
-            <h2 class="h5 fw-bold mb-3">
-              <span x-text="group.label"></span>
-              <span class="sq-meta mono ms-2" x-text="'(' + group.items.length + ')'"></span>
-            </h2>
-            <div class="row g-3">
-              <template x-for="c in group.items" :key="c['委員會代號']">
-                <div class="col-md-6 col-lg-4">
-                  <a
-                    :href="'/committee.html?id=' + c['委員會代號']"
-                    class="sq-card sq-card-link h-100 d-flex flex-column"
-                  >
-                    <h3 class="h6 fw-bold mb-2" x-text="c['委員會名稱']"></h3>
-                    <div
-                      class="sq-meta clamp-3 flex-grow-1"
-                      style="line-height: 1.6;"
-                      x-text="c['委員會職掌'] || '（無職掌說明）'"
-                    ></div>
-                  </a>
-                </div>
-              </template>
+        <div class="row g-3">
+          <template x-for="c in committees" :key="c['委員會代號']">
+            <div class="col-md-6 col-lg-4">
+              <a
+                :href="'/committee.html?id=' + c['委員會代號']"
+                class="sq-card sq-card-link d-flex align-items-center gap-3"
+              >
+                <h3 class="h6 fw-bold mb-0" x-text="c['委員會名稱']"></h3>
+                <span class="flex-shrink-0 ms-auto" style="color: var(--bs-primary); font-weight: 700;">→</span>
+              </a>
             </div>
-          </section>
-        </template>
+          </template>
+        </div>
+        <div x-show="committees.length === 0" class="sq-card text-secondary text-center mt-3">
+          查無委員會資料
+        </div>
       </div>
     </main>
 
